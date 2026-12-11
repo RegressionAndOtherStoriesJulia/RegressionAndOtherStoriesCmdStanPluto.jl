@@ -199,7 +199,7 @@ end
 take_df_sample(earnings, 10)
 
 # ╔═╡ b837eb3b-5819-49aa-b503-f6c4eb6b153c
-boot_ratio(earnings, :earn; draws=5)
+boot_ratio(earnings, :earn; draws=50)
 
 # ╔═╡ a3bcd304-03d8-46fc-bc7a-cc8e5f5bb120
 let
