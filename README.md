@@ -1,0 +1,55 @@
+# RegressionAndOtherStoriesCmdStanPluto
+
+## Purpose
+
+This project will ultimately contain three sets of Pluto notebooks with Julia versions of selected examples explained in the books:
+
+1. ["Data Analysis Using Regression and Multilevel/Hierarchical Models" (`ARM`)](http://www.stat.columbia.edu/~gelman/arm/)
+2. ["Regression and Other Stories" (`ROS`)](https://www.cambridge.org/highereducation/books/regression-and-other-stories/DD20DD6C9057118581076E54E40C372C#overview).
+3. ["Advanced Regression and Multilevel Models" (`ARMM`)](http://www.stat.columbia.edu/~gelman/armm/)
+
+These notebooks are intended to be used in conjunction with above books. Each notebook contains a chapter. It is not the intention to cover each example in all books, just to get the reader going.
+
+The notebooks use Stan (the `cmdstan` executable) through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl). Support functions and datasets come from RegressionAndOtherStoriesCmdStanPlutoSupport.jl. The project started as a copy of [ROSStanPluto.jl](https://github.com/RegressionAndOtherStoriesJulia/ROSStanPluto.jl), which uses StanSample.jl.
+
+## Status
+
+* `notebooks/ROS`: converted to CmdStan.jl. Chapters 11 and 12 are stubs.
+* `notebooks/ARM`: converted to CmdStan.jl. Chapter 1 is a placeholder; the notebooks with "Template" in their name are still to be written.
+* `notebooks/ARMM`: converted to CmdStan.jl; just a placeholder introduction.
+* `research` and `scripts`: copied unchanged from ROSStanPluto; some files use packages that are not in this project.
+
+## Usage
+
+The notebooks need a CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`); see the CmdStan.jl README for details.
+
+1. Place this project and RegressionAndOtherStoriesCmdStanPlutoSupport next to each other in `~/.julia/dev` (`Project.toml` finds the support package through `[sources]`) and install the dependencies:
+
+```
+$ cd ~/.julia/dev/RegressionAndOtherStoriesCmdStanPluto
+$ julia --project=. -e 'using Pkg; Pkg.instantiate()'
+```
+
+2. Start a Pluto notebook server from an environment that includes `Pluto`:
+
+```
+$ cd notebooks
+$ julia
+
+julia> using Pluto
+julia> Pluto.run()
+```
+
+3. A Pluto page opens in your browser. Select a notebook in the `open a file` entry box, e.g. type `./ROS/`.
+
+The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOtherStoriesCmdStanPluto"))`, so they run inside this project's environment instead of Pluto's built-in package manager.
+
+## Testing
+
+`test/runtests.jl` runs every notebook, each in its own Julia process:
+
+```
+$ julia --project=. test/runtests.jl
+```
+
+`ROS_NOTEBOOKS` (run only notebooks whose path contains this text), `ROS_NTASKS` (notebooks run at once, default 4) and `ROS_TIMEOUT` (seconds per notebook, default 1200) control the run. The test checks that every cell runs; it does not check plots or interactive behaviour.
