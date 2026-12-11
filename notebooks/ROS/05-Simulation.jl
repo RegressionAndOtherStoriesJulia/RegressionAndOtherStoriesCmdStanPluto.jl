@@ -74,15 +74,14 @@ let
 end
 
 # ╔═╡ 6580cb29-1bf8-4c61-8619-d2822ac71ac3
-function prob_girls(bt) 
-	res = if bt == :single_birth
-		rand(Binomial(1, 0.488), 1)
-	elseif bt == :fraternal_twin
-		2rand(Binomial(1, 0.495), 1)
+function prob_girls(bt)
+	if bt == :single_birth
+		rand(Binomial(1, 0.488))
+	elseif bt == :identical_twin
+		2rand(Binomial(1, 0.495))  # both babies have the same sex
 	else
-		rand(Binomial(2, 0.495), 1)
+		rand(Binomial(2, 0.495))   # fraternal twins
 	end
-	return res[1]
 end
 
 # ╔═╡ 8ecfe5aa-e8c2-42c7-b249-2ead81db1e78
@@ -110,36 +109,36 @@ let
 end	
 
 # ╔═╡ 9f3d53be-5b0c-4ae2-a05a-8be752d3a7c2
-md" ### 5.2 Simulation of continuous and mixed/continuous models."
+md" ### 5.2 Simulation of continuous and mixed discrete/continuous models."
 
 # ╔═╡ 60f4fe61-ad12-4a7e-a88e-97c461658d77
 let
 	n_sims = 1000
 	y1 = rand(Normal(3, 0.5), n_sims)
-	y2 = [Exponential(y1[i]).θ for i in 1:length(y1)]
-	y3 = rand(Binomial(20, 0.5), n_sims)
+	y2 = exp.(y1)
+	y3 = rand(Binomial(20, 0.6), n_sims)
 	y4 = rand(Poisson(5), n_sims)
-
 	f = Figure(; size=default_figure_resolution)
-	ax = Axis(f[1, 1]; title="1000 draws from Normal(3, 0.5)", xlabel="n_girls", ylabel="Frequency")
-	hist!(y1; bins=20)
-	ax = Axis(f[1, 2]; title="1000 draws from Exponential(y1)", xlabel="n_girls", ylabel="Frequency")
-	hist!(y2; bins=20)
-
-	ax = Axis(f[2, 1]; title="1000 draws from Binomial(20, 0.5", xlabel="n_girls", ylabel="Frequency")
-	hist!(y3; bins=15)
-
-	ax = Axis(f[2, 2]; title="1000 draws from Poisson(5)", xlabel="n_girls", ylabel="Frequency")
-	hist!(y4; bins=10)
+	ax = Axis(f[1, 1]; title="1000 draws from normal dist. with mean 3, sd 0.5",
+		xlabel="y1", ylabel="Frequency")
+	hist!(ax, y1; bins=floor(minimum(y1)):0.2:(maximum(y1) + 0.2), strokewidth=1, strokecolor=:black)
+	ax = Axis(f[1, 2]; title="1000 draws from corresponding lognormal dist.",
+		xlabel="y2", ylabel="Frequency")
+	hist!(ax, y2; bins=0:5:(maximum(y2) + 5), strokewidth=1, strokecolor=:black)
+	ax = Axis(f[2, 1]; title="1000 draws from binomial dist. with 20 tries, probability 0.6",
+		xlabel="y3", ylabel="Frequency")
+	hist!(ax, y3; bins=-0.5:1:20.5, strokewidth=1, strokecolor=:black)
+	ax = Axis(f[2, 2]; title="1000 draws from Poisson dist. with mean 5",
+		xlabel="y4", ylabel="Frequency")
+	hist!(ax, y4; bins=-0.5:1:(maximum(y4) + 1), strokewidth=1, strokecolor=:black)
 	f
 end
 
 # ╔═╡ 5726ebb6-4f60-487b-9bea-4786856c8fba
-function sim()
-	N = 10
+function sim(N = 10)
 	male = rand(Binomial(1, 0.48), N)
-	height = male == 1 ? rand(Normal(69.1, 2.9), N) : rand(Normal(63.7, 2.7), N)
-	avg_height = mean(height)
+	height = [m == 1 ? rand(Normal(69.1, 2.9)) : rand(Normal(63.7, 2.7)) for m in male]
+	(avg_height = mean(height), max_height = maximum(height))
 end
 
 # ╔═╡ 219ab907-b09c-475f-90d0-1ab243e26b77
@@ -147,12 +146,13 @@ sim()
 
 # ╔═╡ 5cbc01bb-f9db-4004-a8cc-428b9b5b994c
 let
-	n_sim = 1000
-	avg_height = Float64[]
-	for i in 1:n_sim
-		append!(avg_height, [sim()])
-	end
-	hist(avg_height)
+	sims = [sim() for _ in 1:1000]
+	f = Figure(; size=default_figure_resolution)
+	ax = Axis(f[1, 1]; title="Dist of avg height of 10 adults", xlabel="avg_height", ylabel="Frequency")
+	hist!(ax, getindex.(sims, :avg_height); strokewidth=1, strokecolor=:black)
+	ax = Axis(f[1, 2]; title="Dist of max height of 10 adults", xlabel="max_height", ylabel="Frequency")
+	hist!(ax, getindex.(sims, :max_height); strokewidth=1, strokecolor=:black)
+	f
 end
 
 # ╔═╡ 9240436a-eca2-495a-a074-f32fd0c14c34
@@ -167,10 +167,13 @@ let
 end
 
 # ╔═╡ 960dc301-0e7b-4908-bbc1-10cb0190c3f2
-md" ###### Standard deviation of the mean:"
+md" ###### Central 50% and 95% intervals:"
 
 # ╔═╡ 049272e7-c8cc-4fc3-9fdc-fc992aaab814
-quantile(rand(Normal(5, 2), 10000), [0.25, 0.75])
+let
+	z = rand(Normal(5, 2), 10000)
+	(int_50 = quantile(z, [0.25, 0.75]), int_95 = quantile(z, [0.025, 0.975]))
+end
 
 # ╔═╡ 4f1eff47-8430-462c-822a-73bce9d1a186
 md" ### 5.4 Bootstrapping to simulate a sampling distribution."
@@ -190,7 +193,7 @@ end
 take_df_sample(earnings, 3)
 
 # ╔═╡ 958d4c35-bcfb-4443-99ee-720b75399a57
-function boot_ratio(df::DataFrame, sym::Symbol; draws=1000, replace=true)
+function boot_ratio(df::DataFrame, sym::Symbol; draws=nrow(df), replace=true)
 	df = take_df_sample(df, draws; replace)
 	ratio = median(df[df.male .== 0, sym]) /  median(df[df.male .== 1, sym])
 end
@@ -199,12 +202,12 @@ end
 take_df_sample(earnings, 10)
 
 # ╔═╡ b837eb3b-5819-49aa-b503-f6c4eb6b153c
-boot_ratio(earnings, :earn; draws=50)
+boot_ratio(earnings, :earn)
 
 # ╔═╡ a3bcd304-03d8-46fc-bc7a-cc8e5f5bb120
 let
 	n_sims = 10000
-	global boot_output = [boot_ratio(earnings, :earn; draws=500) for _ in 1:n_sims]
+	global boot_output = [boot_ratio(earnings, :earn) for _ in 1:n_sims]
 	hist(boot_output)
 end
 
@@ -216,6 +219,9 @@ std(boot_output)
 
 # ╔═╡ 59a9e17d-e0a9-4a43-a82b-5b7884b6d2f4
 md" ### 5.5 Fake-data simulations as a way of life."
+
+# ╔═╡ d3c57b71-94f1-40b1-8100-e7a52b88b65e
+md" The book's example of a fake-data simulation is in section 7.2, in the chapter 7 notebook."
 
 # ╔═╡ Cell order:
 # ╟─e1fb3340-fa2d-42a0-b45a-91d8049aa373
@@ -255,3 +261,4 @@ md" ### 5.5 Fake-data simulations as a way of life."
 # ╠═661785d2-9302-45b9-9b86-d74903ec895a
 # ╠═45440a46-a3ec-43e7-8033-b88dbb4776ca
 # ╟─59a9e17d-e0a9-4a43-a82b-5b7884b6d2f4
+# ╟─d3c57b71-94f1-40b1-8100-e7a52b88b65e
