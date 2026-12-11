@@ -100,7 +100,7 @@ end
 let
 	f = Figure(; size=default_figure_resolution)
 	
-	ax = Axis(f[1, 1]; title="Regression of fake data.", xlabel="fake.x", ylabel="fake.y")
+	ax = Axis(f[1, 1]; title="Data and fitted regression line", xlabel="x", ylabel="y")
 	scatter!(fake.x, fake.y)
 	x = 1:0.01:20
 	y = summary_value(ms6_1s, :a, :mean) .+  summary_value(ms6_1s, :b, :mean) .* x
@@ -109,8 +109,8 @@ let
 	b̂ = round(summary_value(ms6_1s, :b, :mean); digits=2)
 	text!(5, 0.8; text="y = $(â) + $(b̂) * x + ϵ")
 	
-	ax = Axis(f[1, 2]; title="Regression of fake data.", subtitle="(using the link() function)",
-		xlabel="fake.x", ylabel="fake.y")
+	ax = Axis(f[1, 2]; title="Data and fitted regression line", subtitle="(using the link() function)",
+		xlabel="x", ylabel="y")
 	scatter!(fake.x, fake.y)
 	xrange = LinRange(1, 20, 200)
 	y = mean.(link(post6_1s, (r,x) -> r.a + x * r.b, xrange))
@@ -240,7 +240,8 @@ end
 # ╔═╡ 1e38322c-821f-45a5-aad9-d4c114ae37b7
 let
 	f = Figure(; size=default_figure_resolution)
-	ax = Axis(f[1, 1]; title="Mothers' and daugthers' heights")
+	ax = Axis(f[1, 1]; title="Mothers' and daughters' heights,\naverage of data, and fitted regression line",
+		xlabel="Mother's height (inches)", ylabel="Adult daughter's height (inches)")
 	xlims!(ax, 51, 74)
 	scatter!(jitter.(heights.mother_height), jitter.(heights.daughter_height); markersize=3)
 	x_range = LinRange(51, 74, 100)
@@ -251,37 +252,45 @@ end
 
 # ╔═╡ 444766e8-86b9-496b-8b11-979b08fa842e
 let
-	f = Figure(; size=default_figure_resolution)
-	ax = Axis(f[1, 1]; title="Mothers` and daughters' heights,\naverage of data, and fitted regression line",
-		xlabel="Mother's height [in]", ylabel="Adult daugther's height [in]")
-	scatter!(heights.mother_height, heights.daughter_height; markersize=5)
-	xrange = LinRange(50, 72, 100)
-	y = 30 .+ 0.54 .* xrange
 	m̄ = mean(heights.mother_height)
 	d̄ = mean(heights.daughter_height)
-	scatter!([m̄], [d̄]; markersize=20, color=:gray)
-	lines!(xrange, y)
-	vlines!(ax, m̄; ymax=0.55, color=:grey)
-	hlines!(ax, d̄; xmax=0.58, color=:grey)
-	text!(49, 55; text="y = 30 + 0.54 * mother's height", fontsize=15)
-	text!(49, 54; text="or: y = 63.9 + 0.54 * (mother's height - 62.5)", fontsize=15)
+	f = Figure(; size=default_figure_resolution)
+	ax = Axis(f[1, 1]; title="The fitted regression line and the average of the data",
+		xlabel="Mother's height (inches)", ylabel="Adult daughter's height (inches)")
+	limits!(ax, 54, 72, 54, 72)
+	xrange = LinRange(54, 72, 100)
+	lines!(xrange, 30 .+ 0.54 .* xrange)
+	lines!([m̄, m̄], [54, d̄]; color=:grey, linestyle=:dash)
+	lines!([54, m̄], [d̄, d̄]; color=:grey, linestyle=:dash)
+	scatter!([m̄], [d̄]; markersize=15, color=:black)
+	text!(m̄ + 0.2, 54.3; text="$(round(m̄; digits=1))")
+	text!(54.2, d̄ + 0.2; text="$(round(d̄; digits=1))")
+	text!(55, 70; text="y = 30 + 0.54 x")
+	text!(55, 69; text="Equivalently, y = 63.9 + 0.54 * (x - 62.5)")
 	f
 end
 
 # ╔═╡ ae86b798-1d42-4bf0-8bde-7d4c922a48fd
 let
-	f = Figure(; size=default_figure_resolution)
-	ax = Axis(f[1, 1]; title="Mothers` and daughters' heights,\naverage of data, and fitted regression line",
-		xlabel="Mother's height [in]", ylabel="Adult daugther's height [in]")
-	scatter!(heights.mother_height, heights.daughter_height; markersize=5)
-	xrange = LinRange(0, 72, 100)
-	y = 30 .+ 0.54 .* xrange
 	m̄ = mean(heights.mother_height)
 	d̄ = mean(heights.daughter_height)
-	scatter!([m̄], [d̄]; markersize=20, color=:gray)
-	lines!(xrange, y)
-	text!(20, 35; text="y = 30 + 0.54 * mother's height", fontsize=15)
-	text!(20, 33; text="or: y = 63.9 + 0.54 * (mother's height - 62.5)", fontsize=15)
+	f = Figure(; size=default_figure_resolution)
+	ax = Axis(f[1, 1]; title="The line, y = 30 + 0.54 x", xlabel="x", ylabel="y")
+	limits!(ax, 0, 100, 0, 100)
+	xrange = LinRange(0, 100, 100)
+	lines!(xrange, 30 .+ 0.54 .* xrange)
+	scatter!([0], [30]; color=:black)
+	text!(2, 32; text="intercept 30")
+	text!(50, 50; text="slope 0.54")
+	ax = Axis(f[1, 2]; title="The line, y = 30 + 0.54 x, in the context of the data",
+		xlabel="Mother's height (inches)", ylabel="Adult daughter's height (inches)")
+	limits!(ax, 0, 75, 0, 75)
+	scatter!(jitter.(heights.mother_height), jitter.(heights.daughter_height); markersize=2)
+	xrange = LinRange(0, 75, 100)
+	lines!(xrange, 30 .+ 0.54 .* xrange)
+	scatter!([0], [30]; color=:black)
+	text!(2, 32; text="intercept 30")
+	scatter!([m̄], [d̄]; markersize=12, color=:black)
 	f
 end
 
@@ -327,7 +336,7 @@ plot_chains(post6_4s, [:a, :b, :sigma])
 trankplot(post6_4s, "b")
 
 # ╔═╡ 2bd08619-ccd4-4ade-8d40-955c5fcd3fc2
-md" ###### Above trankplot and the low `ess` numbers a couple of cells earlier do not look healthy."
+md" ###### This model, with priors on a and b, is not in the book. Its chains mix well (R-hat close to 1), but the effective sample sizes are only about 1/3 of the draws: with the predictor not centered, a and b are strongly correlated."
 
 # ╔═╡ 4c04253e-cb54-4f46-817e-af76053eef16
 md" ### 6.5 The paradox of regression to the mean."
@@ -376,42 +385,16 @@ begin
 	ms6_5s = model_summary(post6_5s, [:a, :b, :sigma])
 end
 
-# ╔═╡ c0aeefbd-db6f-4359-80c1-9ff6ef5bb6f3
-df_poll = CSV.read(ros_datadir("Death", "polls.csv"), DataFrame)
-
-# ╔═╡ d3ae1909-f6a3-437a-9d19-5b4a6e6baab3
-begin
+# ╔═╡ e00c70df-2bd9-4b24-812e-5a76cde260cd
+let
 	f = Figure(; size=default_figure_resolution)
-	ax = Axis(f[1, 1]; title="Death penalty opinions", xlabel="Year", ylabel="Percentage support for the death penalty")
-	scatter!(df_poll.year, df_poll.support .* 100)
-	err_lims = [100(sqrt(df_poll.support[i]*(1-df_poll.support[i])/1000)) for i in 1:nrow(df_poll)]
-	errorbars!(df_poll.year, df_poll.support .* 100, err_lims, color = :red)
+	ax = Axis(f[1, 1]; xlabel="Midterm exam score", ylabel="Final exam score")
+	limits!(ax, 0, 100, 0, 100)
+	scatter!(exams.midterm, exams.final; markersize=5)
+	x = 0:100
+	lines!(x, summary_value(ms6_5s, :a, :median) .+ summary_value(ms6_5s, :b, :median) .* x; color=:darkred)
 	f
 end
-
-# ╔═╡ 2c6551c0-65c9-4c79-866c-8c67ba191b43
-md" ###### Used in later notebooks."
-
-# ╔═╡ 0f567e25-2ce1-407d-8525-185e584de86a
-begin
-	death_raw=CSV.read(ros_datadir("Death", "dataforandy.csv"), DataFrame; missingstring="NA")
-	death = death_raw[completecases(death_raw), :]
-end
-
-# ╔═╡ 0a7444c8-29ef-43e2-be65-3a6979d8315b
-let
-	st_abbr = death[:, 1]
-	ex_rate = death[:, 8] ./ 100
-	err_rate = death[:, 7] ./ 100
-	hom_rate = death[:, 5] ./ 100000
-	ds_per_homicide = death[:, 3] ./ 1000
-	ds = death[:, 2]
-	hom = ds ./ ds_per_homicide
-	ex = ex_rate .* ds
-	err = err_rate .* ds
-	pop = hom ./ hom_rate
-	std_err_rate = sqrt.( (err .+ 1) .* (ds .+ 1 .- err) ./ ((ds .+ 2).^2 .* (ds .+ 3)) )
-end;
 
 # ╔═╡ Cell order:
 # ╟─a0fa3631-557c-4bb4-8862-cd21e24655e1
@@ -456,8 +439,4 @@ end;
 # ╠═f8c21752-1dc5-4a41-90d6-796b83d80848
 # ╠═6fd56eba-a6a6-4696-90d8-030502ab0f4a
 # ╠═381d3341-e789-4ca4-98ab-7f980cbd6745
-# ╠═c0aeefbd-db6f-4359-80c1-9ff6ef5bb6f3
-# ╠═d3ae1909-f6a3-437a-9d19-5b4a6e6baab3
-# ╟─2c6551c0-65c9-4c79-866c-8c67ba191b43
-# ╠═0f567e25-2ce1-407d-8525-185e584de86a
-# ╠═0a7444c8-29ef-43e2-be65-3a6979d8315b
+# ╠═e00c70df-2bd9-4b24-812e-5a76cde260cd
