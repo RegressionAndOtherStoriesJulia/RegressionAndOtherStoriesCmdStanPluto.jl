@@ -106,7 +106,7 @@ let
 			text!(hdivotes.income[i], hdivotes.hdi[i]; text=hdivotes.abbr[i], fontsize = 10)
 		end
 	end
-	hdivotes.rank_hdi = sortperm(hdivotes.hdi)
+	hdivotes.rank_hdi = tiedrank(hdivotes.hdi)
 	global hdivotes2 = sort(hdivotes, :income)
 	ax = Axis(f[1, 2]; title = "Ranked HDI ~ ranked income",
 		xlabel = "Rank of average state income in 2000",
@@ -223,7 +223,7 @@ let
 	text!(4.0, 0.4; text="Moderate", fontsize=15)
 	text!(4.2, 0.1; text="Liberal", fontsize=15)
 	text!(3.8, 0.0075; text="Very liberal", fontsize=15)
-	ax = Axis(f[1, 2], title = "Self-declared party indentification by income..",
+	ax = Axis(f[1, 2], title = "Self-declared party identification by income",
 		xlabel = "Income category", ylabel = "Vote fraction")
 	limits!(ax, 1, 9, 0, 1)
 	for i in 1:6
@@ -353,7 +353,8 @@ let
 	f = Figure(; size=default_figure_resolution)
 	ax = Axis(f[1, 1], title="Last letters in boys' names over time",
 		ylabel="Perc of all boys' names that year")
-	ax.xticks = (6:25:131, ["1886", "1906", "1931", "1956", "1981", "2006"])
+	years = 1880:2010
+	ax.xticks = 1900:25:2000
 
 	for l in 1:length(letters)
 		col = :lightgrey
@@ -365,11 +366,11 @@ let
 			col = :darkgreen
 		end
 		if maximum(Array(all_letter_count)[l,:]) > 1
-			lines!(1:size(all_letter_count, 2), Array(all_letter_count)[l,:], color=col)
+			lines!(years, Array(all_letter_count)[l,:], color=col)
 		end
-		text!(106, 25; text="n", fontsize=15)
-		text!(56, 18; text="d", fontsize=15)
-		text!(106, 11; text="y", fontsize=15)
+		text!(1985, 25; text="n", fontsize=15)
+		text!(1935, 18; text="d", fontsize=15)
+		text!(1985, 11; text="y", fontsize=15)
 
 	end
 	current_figure()
