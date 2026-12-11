@@ -25,7 +25,7 @@ begin
 end
 
 # ╔═╡ eb7ea04a-da52-4e69-ac3e-87dc7f014652
-md"## 03-Linear regression: the basics."
+md"## 07-Simulation of probability models and statistical inferences."
 
 # ╔═╡ cf39df58-3371-4535-88e4-f3f6c0404500
 md" ###### Widen the cells."

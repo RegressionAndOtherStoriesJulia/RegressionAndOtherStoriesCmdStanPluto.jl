@@ -26,7 +26,7 @@ begin
 end
 
 # ╔═╡ eb7ea04a-da52-4e69-ac3e-87dc7f014652
-md"## 12-Linear regression: the basics."
+md"## 13-Multilevel linear models: varying slopes, non-nested models, and other complexities."
 
 # ╔═╡ cf39df58-3371-4535-88e4-f3f6c0404500
 md" ###### Widen the cells."

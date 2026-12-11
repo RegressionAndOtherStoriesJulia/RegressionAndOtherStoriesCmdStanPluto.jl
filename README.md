@@ -17,6 +17,9 @@ The notebooks use Stan (the `cmdstan` executable) through [CmdStan.jl](https://g
 * `notebooks/ARM`: chapters 1–8, 12 and 13. Chapter 1 is a placeholder; chapters 6–8 ("Template" in their name) are still to be written.
 * `research` and `scripts`: copied unchanged from ROSStanPluto; some files use packages that are not in this project.
 
+Notebook names start with the chapter number, with a leading zero so they sort in order. A chapter with more than one
+notebook numbers them by section, e.g. `02.01-Data and Measurement.jl` and `02.02-Health expenditure.jl`.
+
 ## Usage
 
 The notebooks need a CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`); see the CmdStan.jl README for details.
