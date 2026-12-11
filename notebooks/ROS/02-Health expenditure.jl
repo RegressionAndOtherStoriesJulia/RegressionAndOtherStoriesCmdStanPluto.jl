@@ -91,11 +91,16 @@ let
 end
 
 # ╔═╡ 5525bafc-28d5-46e0-b4ed-88ea3d06ab7f
-md" The same countries, in black and with smaller labels."
+md"""
+Figure 2.4 in the book: in black and with smaller labels. The book shows the UK and leaves out Finland,
+while the R script (and the plot above) does the opposite.
+"""
 
 # ╔═╡ b7a47180-7983-45cf-bc4c-948e49898b61
 let
-	h = health[.!removec, :]
+	removec_book = health.country .∈ Ref(["Netherlands", "Belgium", "Germany",
+		"Ireland", "Iceland", "Greece", "Italy", "Sweden", "Finland"])
+	h = health[.!removec_book, :]
 	f = Figure(; size=(550, 400))
 	ax = Axis(f[1, 1]; xlabel="Health care spending (PPP US\$)",
 		ylabel="Life expectancy (years)", xticks=0:2000:6000,
