@@ -2,11 +2,10 @@
 
 ## Purpose
 
-This project will ultimately contain three sets of Pluto notebooks with Julia versions of selected examples explained in the books:
+This project contains two sets of Pluto notebooks with Julia versions of selected examples explained in the books:
 
-1. ["Data Analysis Using Regression and Multilevel/Hierarchical Models" (`ARM`)](http://www.stat.columbia.edu/~gelman/arm/)
-2. ["Regression and Other Stories" (`ROS`)](https://www.cambridge.org/highereducation/books/regression-and-other-stories/DD20DD6C9057118581076E54E40C372C#overview).
-3. ["Advanced Regression and Multilevel Models" (`ARMM`)](http://www.stat.columbia.edu/~gelman/armm/)
+1. ["Regression and Other Stories" (`ROS`)](https://www.cambridge.org/highereducation/books/regression-and-other-stories/DD20DD6C9057118581076E54E40C372C#overview)
+2. ["Data Analysis Using Regression and Multilevel/Hierarchical Models" (`ARM`)](http://www.stat.columbia.edu/~gelman/arm/)
 
 These notebooks are intended to be used in conjunction with above books. Each notebook contains a chapter. It is not the intention to cover each example in all books, just to get the reader going.
 
@@ -14,9 +13,8 @@ The notebooks use Stan (the `cmdstan` executable) through [CmdStan.jl](https://g
 
 ## Status
 
-* `notebooks/ROS`: converted to CmdStan.jl. Chapters 11 and 12 are stubs.
-* `notebooks/ARM`: converted to CmdStan.jl. Chapter 1 is a placeholder; the notebooks with "Template" in their name are still to be written.
-* `notebooks/ARMM`: converted to CmdStan.jl; just a placeholder introduction.
+* `notebooks/ROS`: chapters 1–12 and appendix A, plus the NES and health expenditure examples. Chapters 11 and 12 are stubs.
+* `notebooks/ARM`: chapters 1–8, 12 and 13. Chapter 1 is a placeholder; chapters 6–8 ("Template" in their name) are still to be written.
 * `research` and `scripts`: copied unchanged from ROSStanPluto; some files use packages that are not in this project.
 
 ## Usage

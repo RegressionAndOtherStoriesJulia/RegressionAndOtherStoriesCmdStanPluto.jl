@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.19.36
+# v1.1.0
 
 using Markdown
 using InteractiveUtils
@@ -190,15 +190,6 @@ md" #### Estimates using MixedModels.jl."
 # ╔═╡ 3a3f151e-c225-499a-8560-c4c5e92b718d
 m1 = fit(MixedModel, @formula(log_radon ~ 1 + (1|county)), radon)
 
-# ╔═╡ 9e25248c-b9d2-4ffc-9cb8-cf0eb7344889
-print(m1)
-
-# ╔═╡ f85492aa-2518-401d-a514-e571cd738877
-coef(m1)
-
-# ╔═╡ 6a41a617-15b1-4800-bfac-f8a9535339f4
-ranef(m1)
-
 # ╔═╡ 94ef4d5a-04ec-4441-b15b-fe51404561b9
 begin
 	by_county_13_1 = combine(gdf, :log_radon => mean)
@@ -215,6 +206,15 @@ begin
 	by_county_13_1.intercept = (coef(m1)[1] .+ ranef(m1)[1])[1, :]
 	by_county_13_1[ctys,:]
 end
+
+# ╔═╡ 9e25248c-b9d2-4ffc-9cb8-cf0eb7344889
+print(m1)
+
+# ╔═╡ f85492aa-2518-401d-a514-e571cd738877
+coef(m1)
+
+# ╔═╡ 6a41a617-15b1-4800-bfac-f8a9535339f4
+ranef(m1)
 
 # ╔═╡ dd6cb0bb-6184-43d3-8325-120305ad32aa
 m3 = fit(MixedModel, @formula(log_radon ~ floor + (1 + floor|county)), radon)

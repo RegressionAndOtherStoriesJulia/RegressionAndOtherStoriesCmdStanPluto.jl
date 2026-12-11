@@ -29,7 +29,7 @@ function find_notebooks(dir)
         path = joinpath(root, name)
         text = read(path, String)
         occursin("### A Pluto.jl notebook ###", text) || continue
-        # Skip notebooks that do not use this project (Maintenance)
+        # Skip notebooks that do not activate this project
         occursin("dev/RegressionAndOtherStoriesCmdStanPluto\"", text) || continue
         occursin(FILTER, relpath(path, dir)) && push!(files, path)
     end
