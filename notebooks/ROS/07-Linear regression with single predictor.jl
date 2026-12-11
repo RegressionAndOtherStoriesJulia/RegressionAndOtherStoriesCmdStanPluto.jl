@@ -47,9 +47,6 @@ md"##### A typical set of Julia packages to include in notebooks."
 # ╔═╡ a8d7b228-2f7a-434b-b56d-630ae574e233
 md"### 7.1 Example: Predicting presidential vote from the economy."
 
-# ╔═╡ ec89f6e8-0e7b-4be4-9e9d-eec9a800e361
-hdi = CSV.read(ros_datadir("HDI", "hdi.csv"), DataFrame)
-
 # ╔═╡ eb645d53-9b17-4361-8d21-8d177c0f3393
 hibbs = CSV.read(ros_datadir("ElectionsEconomy", "hibbs.csv"), DataFrame)
 
@@ -70,28 +67,22 @@ coef(hibbs_lm)
 
 # ╔═╡ 480baf32-0f8b-4fd3-9712-99fa31456f78
 let
+	â = round(summary_value(ms7_1s, :a, :median); digits=1)
+	b̂ = round(summary_value(ms7_1s, :b, :median); digits=1)
 	fig = Figure(; size=default_figure_resolution)
-	hibbs.label = string.(hibbs.year)
-	xlabel = "Average growth personal income [%]"
-	ylabel = "Incumbent's party vote share"
-	let
-		title = "Forecasting the election from the economy"
-		ax = Axis(fig[1, 1]; title, xlabel, ylabel)
-		for (ind, yr) in enumerate(hibbs.year)
-			text!(hibbs.growth[ind], hibbs.vote[ind]; text="$(yr)", fontsize=10)
-		end
+	xlabel = "Average recent growth in personal income [%]"
+	ylabel = "Incumbent party's vote share [%]"
+	ax = Axis(fig[1, 1]; title="Forecasting the election from the economy", xlabel, ylabel)
+	for (ind, yr) in enumerate(hibbs.year)
+		text!(hibbs.growth[ind], hibbs.vote[ind]; text="$(yr)", fontsize=10)
 	end
-	let
-		x = LinRange(-1, 4, 100)
-		title = "Data and linear fit"
-		ax = Axis(fig[1, 2]; title, xlabel, ylabel)
-		scatter!(hibbs.growth, hibbs.vote)
-		lines!(x, coef(hibbs_lm)[1] .+ coef(hibbs_lm)[2] .* x; color=:darkred)
-		text!(0, 41; text="vote = 46.2 + 3.0 * growth")
-	end
+	x = LinRange(minimum(hibbs.growth), maximum(hibbs.growth), 100)
+	ax = Axis(fig[1, 2]; title="Data and linear fit", xlabel, ylabel)
+	scatter!(hibbs.growth, hibbs.vote)
+	lines!(x, coef(hibbs_lm)[1] .+ coef(hibbs_lm)[2] .* x; color=:darkred)
+	text!(2.0, 48; text="y = $(â) + $(b̂) x")
 	fig
 end
-
 
 # ╔═╡ 21b35727-bce3-432c-a7bf-30c08be527da
 stan7_1 = "
@@ -111,7 +102,7 @@ model {
 	// priors including constants
 	a ~ normal(50, 20);
 	b ~ normal(2, 10);
-  	sigma ~ exponential(1);
+  	sigma ~ exponential(1 / sd(vote));  // scaled to the data, as in rstanarm
 
 	mu = a + b * growth;
 
@@ -162,24 +153,26 @@ let
 end
 
 # ╔═╡ 2559d7d6-400c-44ed-afd6-6572ce50ac44
-let
-	println(46.3 + 3 * 2.0) # 52.3, σ = 3.6 (from ms7_1s above)
-	probability_of_Clinton_winning = 1 - cdf(Normal(52.3, 3.6), 50)
+forecast_2016 = let
+	â = summary_value(ms7_1s, :a, :median)
+	b̂ = summary_value(ms7_1s, :b, :median)
+	σ̂ = summary_value(ms7_1s, :sigma, :median)
+	prediction = â + b̂ * 2.0
+	(prediction = round(prediction; digits=1), sigma = round(σ̂; digits=1),
+		prob_Clinton_wins = round(1 - cdf(Normal(prediction, σ̂), 50); digits=2))
 end
 
 # ╔═╡ cae9dea3-010e-48f9-b45f-1230b4456031
 let
+	(; prediction, sigma, prob_Clinton_wins) = forecast_2016
 	f = Figure(; size=default_figure_resolution)
-	ax = Axis(f[1, 1]; title = "")
-	x_range = LinRange(30, 70, 100)
-	y = pdf.(Normal(52.3, 3.6), x_range)
-	lines!(x_range, y)
-
-	x1 = range(50, 70; length=200)
-	band!(x1, fill(0, length(x1)), pdf.(Normal(52.3, 3.6), x1);
-		color = (:grey, 0.75), label = "Label")
-
-	text!(51, 0.02; text="Predicted\n74% change\nof Clinton victory", fontsize=13)
+	ax = Axis(f[1, 1]; title="Probability forecast of Hillary Clinton vote share in 2016,\nbased on 2% rate of economic growth",
+		xlabel="Clinton share of the two-party vote [%]", yticksvisible=false, yticklabelsvisible=false)
+	x_range = LinRange(37, 68, 200)
+	lines!(x_range, pdf.(Normal(prediction, sigma), x_range))
+	x1 = range(50, 68; length=200)
+	band!(x1, fill(0, length(x1)), pdf.(Normal(prediction, sigma), x1); color=(:grey, 0.75))
+	text!(51, 0.02; text="Predicted\n$(round(Int, 100prob_Clinton_wins))% chance\nof Clinton victory", fontsize=13)
 	f
 end
 
@@ -219,21 +212,20 @@ function sim(sm::StanModel)
 	sigma = 3.9
 	x = hibbs.growth
 	n = length(x)
-
 	y = a .+ b .* x + rand(Normal(0, sigma), n)
-	println(mean(y))
-	data_sim = (N=n, vote=y, growth=x)
-	fit_sim = stan(sm, Sample(); data=data_sim)
-	post = posterior_df(fit_sim)
-	ms = model_summary(post, Symbol.([:a, :b, :sigma]))
-	b̂ = summary_value(ms, :b, :mean) 
-	b_se = summary_value(ms, :b, :std)
-
+	fit_sim = stan(sm, Sample(); data=(N=n, vote=y, growth=x))
+	ms = model_summary(posterior_df(fit_sim), [:a, :b, :sigma])
+	b̂ = summary_value(ms, :b, :median)
+	b_se = summary_value(ms, :b, :mad_sd)
+	t_68 = quantile(TDist(n - 2), 0.84)
+	t_95 = quantile(TDist(n - 2), 0.975)
 	(
-		b̂ = b̂, 
+		b̂ = b̂,
 		b_se = b_se,
-		cover_68 = Int(abs(b - b̂) < b_se),
-		cover_95 = Int(abs(b - b̂) < 2b_se)
+		cover_68 = abs(b - b̂) < b_se,
+		cover_95 = abs(b - b̂) < 2b_se,
+		cover_68_t = abs(b - b̂) < t_68 * b_se,
+		cover_95_t = abs(b - b̂) < t_95 * b_se
 	)
 end
 
@@ -243,51 +235,23 @@ m7_2_1s = StanModel("fake_sim", stan7_1);
 # ╔═╡ b3787442-f109-42c5-a1a5-ec199054d3ff
 sim(m7_2_1s)
 
-# ╔═╡ 87f78968-4b8c-48a1-aded-c2af42ef01b1
-isdefined(Main, :CmdStan)
-
-# ╔═╡ 33a2a072-3cbd-448a-9a9b-7c479f960c28
-ms7_1s
-
-# ╔═╡ ccb8833d-f78e-41c7-b6dc-88fe2310c9e7
-md" ###### Or use the underlying DataFrame directly."
-
-# ╔═╡ eabd5679-2e9b-48d7-a2ec-b2b90f5c4cfd
-summary_value(ms7_1s, "a", "mad_sd")
-
-# ╔═╡ 2d826832-2dd5-4b54-b7a8-57c628c00c53
-summary_value(ms7_1s, :a, :mad_sd)
-
-# ╔═╡ d678f638-7d6f-4dd2-aefb-34ca7e5d4687
-ms7_1s[:, :mad_sd]
-
-# ╔═╡ d0590cfc-8ed7-49ca-bf44-2f5abd549043
-ms7_1s[3, [:median, :mad_sd]]
-
-# ╔═╡ e1201036-f28c-406d-8614-2e2b1327fcef
-eltype(ms7_1s.parameters)
-
 # ╔═╡ 21dab61a-148d-4f99-ab7a-d006aa7bea62
 # ╠═╡ show_logs = false
 let
-	n_fake = 10  # 1000
-	df = DataFrame()
-	cover_68 = Float64[]
-	cover_95 = Float64[]
-	m7_2_1s = StanModel("fake_sim_1", stan7_1)
-
-	for i in 1:n_fake
-		res = sim(m7_2_1s)
-		append!(df, DataFrame(;res...))
-	end
-	describe(df)
+	n_fake = 100  # the book uses 1000
+	sims = DataFrame([sim(m7_2_1s) for _ in 1:n_fake])
+	(
+		coverage_68 = mean(sims.cover_68),
+		coverage_95 = mean(sims.cover_95),
+		coverage_68_t = mean(sims.cover_68_t),
+		coverage_95_t = mean(sims.cover_95_t)
+	)
 end
 
 # ╔═╡ 8ff83066-3a60-46bb-8667-9cad0a7f9309
 md"
 !!! note
-
-In above cell, I have hidden the logs. To show them, click on the little circle with 3 dots."
+The book runs 1000 fake datasets. With Stan that takes a long time in a notebook, so this cell runs 100, which gives coverage to within a few percent. The logs of above cell are hidden; to show them, click on the little circle with 3 dots."
 
 # ╔═╡ e2b8951a-59df-4066-b39e-aba71e3141d5
 md" ### 7.3 Formulating comparisons as regression models."
@@ -300,7 +264,7 @@ data {
 }
 parameters {
 	real a;
-	real sigma;
+	real<lower=0> sigma;
 }
 model {
 	y ~ normal(a, sigma);
@@ -376,7 +340,7 @@ data {
 parameters {
 	real a;
 	real b;
-	real sigma;
+	real<lower=0> sigma;
 }
 model {
 	vector[N] mu;
@@ -425,6 +389,38 @@ let
 	f
 end
 
+# ╔═╡ fc4839e2-0903-4b14-b3ed-6f196fc962a6
+md" ###### Figure 7.1: elections ordered by income growth, with the incumbent party's vote share."
+
+# ╔═╡ 1c08a099-b5dd-4ae7-a66e-70daba54470d
+let
+	h = sort(hibbs, :growth)
+	n = nrow(h)
+	labels = ["$(r.inc_party_candidate) vs. $(r.other_candidate) ($(r.year))" for r in eachrow(h)]
+	f = Figure(; size=(900, 650))
+	ax = Axis(f[1, 1]; title="Forecasting elections from the economy",
+		xlabel="Incumbent party's share of the two-party vote",
+		yticks=(1:n, labels), xtickformat=xs -> ["$(Int(x))%" for x in xs])
+	xlims!(ax, 43, 63)
+	vlines!(ax, 50; color=:lightgrey)
+	scatter!(h.vote, 1:n; color=:black)
+	bands = [(-Inf, 0, "negative"), (0, 1, "0% to 1%"), (1, 2, "1% to 2%"),
+		(2, 3, "2% to 3%"), (3, 4, "3% to 4%"), (4, Inf, "more than 4%")]
+	for (lo, hi, name) in bands
+		rows = findall(g -> lo <= g < hi, h.growth)
+		isempty(rows) && continue
+		hlines!(ax, maximum(rows) + 0.5; color=:grey, linestyle=:dash)
+		text!(ax, 43.2, maximum(rows) + 0.45; text=name, align=(:left, :top), fontsize=11, color=:grey30)
+	end
+	f
+end
+
+# ╔═╡ 1d9ab437-8f1c-4ff9-97eb-2502dc229180
+md" ###### Prediction for 2008, with economic growth of about 0.1%:"
+
+# ╔═╡ 403e3f4e-55cf-4d66-aef2-841a16f8e525
+round(summary_value(ms7_1s, :a, :median) + summary_value(ms7_1s, :b, :median) * 0.1; digits=1)
+
 # ╔═╡ Cell order:
 # ╟─f39782c5-a0d0-4546-9e0d-bd0ff6eeaa95
 # ╟─92ce35e9-ac0a-4f56-a4f8-0649545f4fcf
@@ -434,8 +430,9 @@ end
 # ╟─7cb5adb7-fefd-44b5-b60e-37eafdd1e6a0
 # ╠═a28841db-e3f9-4c90-8b7b-144814616800
 # ╟─a8d7b228-2f7a-434b-b56d-630ae574e233
-# ╠═ec89f6e8-0e7b-4be4-9e9d-eec9a800e361
 # ╠═eb645d53-9b17-4361-8d21-8d177c0f3393
+# ╟─fc4839e2-0903-4b14-b3ed-6f196fc962a6
+# ╠═1c08a099-b5dd-4ae7-a66e-70daba54470d
 # ╠═2c099d92-5e66-42ae-a00e-e80b3ad540b2
 # ╠═8be7f5f7-8ccd-48ce-a097-265ad080eb64
 # ╠═9481b5e3-6128-4453-8e9f-47a7348046b9
@@ -449,6 +446,8 @@ end
 # ╠═85766eab-6a2e-488f-a3a7-294465bd81c8
 # ╠═50ce2c67-6b33-4c22-afdc-0459154bd64e
 # ╠═2559d7d6-400c-44ed-afd6-6572ce50ac44
+# ╟─1d9ab437-8f1c-4ff9-97eb-2502dc229180
+# ╠═403e3f4e-55cf-4d66-aef2-841a16f8e525
 # ╠═cae9dea3-010e-48f9-b45f-1230b4456031
 # ╟─792dbc25-9c7f-4bea-8f67-830d1d9369d4
 # ╠═ff398b3a-1689-458c-bb75-43ef649a4561
@@ -457,14 +456,6 @@ end
 # ╠═f4d38b34-e3b8-454b-b4cd-0c381c5fa397
 # ╠═428e860e-973a-4154-959e-6294182b1065
 # ╠═b3787442-f109-42c5-a1a5-ec199054d3ff
-# ╠═87f78968-4b8c-48a1-aded-c2af42ef01b1
-# ╠═33a2a072-3cbd-448a-9a9b-7c479f960c28
-# ╟─ccb8833d-f78e-41c7-b6dc-88fe2310c9e7
-# ╠═eabd5679-2e9b-48d7-a2ec-b2b90f5c4cfd
-# ╠═2d826832-2dd5-4b54-b7a8-57c628c00c53
-# ╠═d678f638-7d6f-4dd2-aefb-34ca7e5d4687
-# ╠═d0590cfc-8ed7-49ca-bf44-2f5abd549043
-# ╠═e1201036-f28c-406d-8614-2e2b1327fcef
 # ╠═21dab61a-148d-4f99-ab7a-d006aa7bea62
 # ╟─8ff83066-3a60-46bb-8667-9cad0a7f9309
 # ╟─e2b8951a-59df-4066-b39e-aba71e3141d5
