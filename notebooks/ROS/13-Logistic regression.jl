@@ -31,17 +31,8 @@ html"""
 </style>
 """
 
-# ╔═╡ d1280ea4-8e72-4d4c-8da7-6d491fbe3a32
-ros_path()
-
 # ╔═╡ 2a0065d1-ff80-4a66-8f4d-3c65f9cf0143
 nes = CSV.read(ros_datadir("NES", "nes.csv"), DataFrame)
-
-# ╔═╡ 0b78387a-0a24-4e6e-8eb4-35bf2c449faa
-pwd()
-
-# ╔═╡ dfeb5204-0312-477b-b41e-f7e6cfa66060
-ros_datadir("NES", "nes.csv")
 
 # ╔═╡ cc0354a3-3dbc-4502-a914-69589df239a8
 begin
@@ -57,9 +48,6 @@ begin
 	lr
 end
 
-# ╔═╡ 0f5e2801-51e3-42d3-ba85-07e412fa59c8
-lr[3, :rvote] == "NA"
-
 # ╔═╡ 83e8ba59-4b7f-47f1-8a2b-27b4d914f754
 unique(lr.income)
 
@@ -67,7 +55,7 @@ unique(lr.income)
 unique(lr.year)
 
 # ╔═╡ 95446053-615b-48eb-8f9f-d744e1b38fa7
-genlm = glm(@formula(rvote ~ 1 + income), lr, Binomial(2.0), LogitLink())
+genlm = glm(@formula(rvote ~ 1 + income), lr, Binomial(), LogitLink())
 
 # ╔═╡ ea620ba2-af94-4033-883a-a5088eb73c47
 coef(genlm)
@@ -173,17 +161,17 @@ end
 # ╔═╡ 383ea358-6050-4c26-8c71-19db042f74f2
 invlogit(0.082)
 
+# ╔═╡ 1e6ef98a-c6d8-4f21-92ed-2443eb3e23a6
+md"## See chapter 13 in Regression and Other Stories."
+
 # ╔═╡ Cell order:
 # ╠═2194fb02-a53d-45a5-8d07-b480ae8eb20e
 # ╠═7682365a-bb24-4fb2-a679-4c37dc6c178e
 # ╠═e7199343-953b-4979-8b0e-2c6e876b4815
 # ╠═0d93db8a-7dd6-4be5-9675-f26081e25f5d
-# ╠═d1280ea4-8e72-4d4c-8da7-6d491fbe3a32
+# ╟─1e6ef98a-c6d8-4f21-92ed-2443eb3e23a6
 # ╠═2a0065d1-ff80-4a66-8f4d-3c65f9cf0143
-# ╠═0b78387a-0a24-4e6e-8eb4-35bf2c449faa
-# ╠═dfeb5204-0312-477b-b41e-f7e6cfa66060
 # ╠═cc0354a3-3dbc-4502-a914-69589df239a8
-# ╠═0f5e2801-51e3-42d3-ba85-07e412fa59c8
 # ╠═83e8ba59-4b7f-47f1-8a2b-27b4d914f754
 # ╠═01a99ec9-c988-4f67-9ad8-7529e9edb512
 # ╠═95446053-615b-48eb-8f9f-d744e1b38fa7
