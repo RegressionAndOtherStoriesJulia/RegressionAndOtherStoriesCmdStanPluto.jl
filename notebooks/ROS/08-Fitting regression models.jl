@@ -23,19 +23,6 @@ begin
 	using RegressionAndOtherStoriesCmdStanPlutoSupport
 end
 
-# ╔═╡ 3d06f09a-c972-474b-8e57-c396cefb5e22
-let
-	using Statistics
-	Random.seed!(123)
-	a = 46.2
-	b = 3.0
-	sigma = 4.0
-	x = LinRange(1, 5, 200)
-	ϵ = rand(Normal(0, sigma), length(x))
-	y = a .+ b .* x .+ ϵ
-	global obs = Matrix(hcat(x, y)')
-end
-
 # ╔═╡ 53cabf93-4721-4a94-8cf2-0027d6956c3d
 md"#### See chapter 8 in Regression and Other Stories."
 
@@ -60,293 +47,11 @@ md"##### A typical set of Julia packages to include in notebooks."
 # ╔═╡ 5c1dee90-d13a-4069-83b2-b6939ae98862
 md"### 8.1 Least squares, maximum likelihood, and Bayesian inference."
 
-# ╔═╡ 59b3a003-5a89-418f-96c5-7970bfbb2602
-let
-	Random.seed!(1)
-	a = 46.2
-	b = 3.0
-	sigma = 4.0
-	x = LinRange(0, 5, 200)
-	ϵ = rand(Normal(0, sigma), length(x))
-	y = a .+ b .* x .+ ϵ
-
-	# DataFrame used to collect differen estimates, shown later on.
-	
-	global estimate_comparison = DataFrame()
-	estimate_comparison.parameters = [:a, :b, :sigma]
-	
-	global sim = DataFrame(x = x, y = y, ϵ = ϵ, error = y .- (a .+ b .* x))
-end
-
-# ╔═╡ 2239ac13-f219-4307-b90b-bd88518793ee
-stan8_1 = "
-data {
-	int<lower=1> N;    	// total number of observations
-	vector[N] x;    	// Independent variable: growth
-	vector[N] y;      	// Dependent variable: votes 
-}
-parameters {
-	real b;              // Coefficient independent variable
-	real a;              // Intercept
-	real<lower=0> sigma; // dispersion parameter
-}
-model {
-	vector[N] mu;
-
-	// priors including constants
-	a ~ normal(1, 5);
-	b ~ normal(1, 5);
-  	sigma ~ exponential(1);
-
-	mu = a + b * x;
-
-	// likelihood including constants
-	y ~ normal(mu, sigma);
-}";
-
-# ╔═╡ 8afd6e0c-fdb1-45a3-b0a4-7080c9fd8b20
-let
-	data = (N = nrow(sim), x = sim.x, y = sim.y)
-	global m8_1s = StanModel("m8_1s", stan8_1)
-	global fit8_1s = stan(m8_1s, Sample(); data)
-	fit_summary(fit8_1s)
-end
-
-# ╔═╡ cf572844-7459-44a5-921c-0756d3bed89e
-begin
-	post8_1s = posterior_df(fit8_1s)
-	ms8_1s = model_summary(post8_1s, [:a, :b, :sigma])
-	estimate_comparison[!, :m8_1s] = [Vector(i) for i in eachrow(ms8_1s[:, [:median, :mad_sd]])]
-	ms8_1s
-end
-
-# ╔═╡ b2e11cbd-2d58-45cc-a559-f35352872025
-let
-	â = summary_value(ms8_1s, :a, :median)
-	b̂ = summary_value(ms8_1s, :b, :median)
-	sim.residual = sim.y .- (â .+ b̂ .* sim.x)
-	sim
-end
-
-# ╔═╡ 2393509b-bcae-4b6b-a552-ac5fba8fba3c
-let
-	f = Figure(; size=default_figure_resolution)
-	ax = Axis(f[1, 1]; title="Regression line and simulated values", xlabel="x", ylabel="y")
-	x_range = LinRange(minimum(sim.x), maximum(sim.x), 200)
-	y_res = mean.(link(post8_1s, (r,x) -> r.a + x * r.b, x_range))
-	scatter!(sim.x, sim.y; markersize=4)
-	lines!(x_range, y_res; color=:darkred)
-
-	ax = Axis(f[1, 2]; title="Residuals", xlabel="Observation", ylabel="Residual")
-	scatter!(sim.residual; markersize=6)
-	hlines!(ax, mean(sim.residual); color=:darkred)
-	f
-end
-
-# ╔═╡ e4beb669-2a0f-4461-a2bf-fbd2691af3f6
-RSS = sum(sim.residual .^ 2)
-
-# ╔═╡ e4c3b43a-0284-415f-a266-1be1a8750be9
-let
-	â = summary_value(ms8_1s, :a, :mean)
-	b̂ = summary_value(ms8_1s, :b, :mean)
-
-	f = Figure(; size=default_figure_resolution)
-	ax = Axis(f[1, 1]; title="RSS as a function of a", xlabel="a", ylabel="RSS")
-	a_range = LinRange(43, 48, 100)
-	r = [sum((sim.y .- (k .+ b̂ .* sim.x)) .^ 2) for k in a_range]
-	lines!(a_range, r)
-	text!(44.5, 4500; text="$((â = â, b̂ = b̂))", fontsize=15)
-	ax = Axis(f[1, 2]; title="RSS as a function of b", xlabel="b", ylabel="RSS")
-	b_range = LinRange(2.1, 4.4, 100)
-	r = [sum((sim.y .- (â .+ k .* sim.x)) .^ 2) for k in b_range]
-	lines!(b_range, r)
-	text!(2.58, 4800; text="$((â = â, b̂ = b̂))", fontsize=15)
-	f
-end
-
-# ╔═╡ 10b2181b-e48d-44e8-8a8f-d45330def40d
-md" ###### Least squares"
-
-# ╔═╡ 39471f16-b364-41f4-bd57-42c4c5ac4e3f
-let
-	global lsq = [0.0 missing; 0.0 missing; 0.0 missing]
-	df = DataFrame(ones = ones(nrow(sim)), x = sim.x)
-	X = Array(df)
-	Xt = transpose(X)
-	â, b̂ = (Xt * X)^-1 * Xt * sim.y
-	lsq[1, 1] = â
-	lsq[2, 1] = b̂
-	â, b̂
-end
-
-# ╔═╡ 10e19c62-edfe-456f-892a-03d17c6036ab
-let
-	b̂ = sum((sim.x .- mean(sim.x)) .* sim.y) / sum(((sim.x .- mean(sim.x)) .^ 2))
-	â = mean(sim.y) - b̂ * mean(sim.x)
-	(â = â, b̂ = b̂)
-end
-
-# ╔═╡ 86be6ea3-e6ed-4616-893f-bc75ea799113
-let
-	σ̂ = sqrt(sum(sim.residual .^ 2)/(nrow(sim) - 2))
-	lsq[3, 1] = σ̂
-	estimate_comparison[!, :least_squares] = [Vector(i) for i in eachrow(lsq)]
-	σ̂
-end
-
-# ╔═╡ 0f8587a5-fc88-4931-8e32-7d68dfcfc6e7
-md" ###### Maximum likelihood"
-
-# ╔═╡ e8ab3389-de0b-4f54-b12d-5baac6820079
-function loglik(x)
-	ll = 0.0
-	ll += log(pdf(Normal(50, 20), x[1]))
-	ll += log(pdf(Normal(2, 10), x[2]))
-	ll += log(pdf(Exponential(1), x[3]))
-	for i in 1:nrow(sim)
-		ll += sum(logpdf.(Normal(x[1] .+ x[2] .* sim.x[i], x[3]), sim.y[i]))
-	end
-	-ll
-end
-
-# ╔═╡ 80b5d36e-281c-4915-9929-c3b088924358
-pdf(Exponential(1), 2.0)
-
-# ╔═╡ 302c8e0d-9db2-485b-b9fc-437327d1be45
-begin
-	lower = [0.0, 0.0, 0.0]
-	upper = [250.0, 50.0, 10.0]
-	x0 = [170.0, 10.0, 2.0]
-end
-
-# ╔═╡ 957b21a4-583c-472e-8a09-cf34a6d71cc0
-res = optimize(loglik, lower, upper, x0)
-
-# ╔═╡ ed8009b1-a3ba-4ea6-b408-ba358e6062d0
-let
-	mle = Optim.minimizer(res)
-	lsq[:, 1] = mle
-	estimate_comparison[!, :mle] = [Vector(i) for i in eachrow(lsq)]
-	mle
-end
-
-# ╔═╡ 1fb54c4a-8148-44f2-a50e-da1d57ea78e3
-md" ###### MLE estimate (using CmdStan's `optimize` method)"
-
-# ╔═╡ 6e5e2cc2-dc9f-411c-b21b-e7cf1b0947a3
-let
-	data = (N=nrow(sim), y=sim.y, x=sim.x)
-	opt8_1s = stan(m8_1s, Optimize(); data)
-	global o8_1_df = DataFrame(opt8_1s)[:, [:a, :b, :sigma]]
-	o8_1_df
-end
-
-# ╔═╡ b92c2a39-02ff-4af2-9f64-d7d60277634b
-md" ###### Compare the four results."
-
-# ╔═╡ 200b3b06-2341-4648-a908-fdfac308bf36
-let
-	lsq[:, 1] = mean(Array(o8_1_df); dims=1)
-	estimate_comparison[!, :o8_1s] = [Vector(i) for i in eachrow(lsq)]
-	estimate_comparison
-end
-
-# ╔═╡ 71e0c365-79dd-40ad-b9ee-c3d9f84a757c
-loglik([45.6, 3.25, 4.4])
-
-# ╔═╡ 6034ad40-242d-4b6b-8f9f-1941572ed079
-let
-	f = Figure(; size=default_figure_resolution)
-	ax = Axis(f[1, 1])
-	lines!(30:0.1:60, [-loglik([a, 3.25, 4.4]) for a in 30:0.1:60])
-	ax = Axis(f[1, 2])
-	lines!(0:0.1:5, [-loglik([46.5, b, 4.4]) for b in 0:0.1:5])
-	f
-end
-
-# ╔═╡ d0b9e895-d5cb-4593-8b96-474f9b7cf635
-loglik([45, 3, 4.4])
-
-# ╔═╡ 0f0348e5-86b6-4b18-b997-d742b2a64636
-distr8_1 = fit_mle(MvNormal, obs)
-
-# ╔═╡ 8f3f5bb6-0813-401a-a99c-491f62ded4ec
-mean(rand(distr8_1, 1000); dims=2)
-
-# ╔═╡ 815acfd8-18e7-4c3e-a4df-e2fdb8a7ad78
-loglikelihood(distr8_1, [3, 55])
-
-# ╔═╡ 2a3715b5-27c0-47c3-bcde-2375d512c428
-let
-	a = collect(LinRange(30, 80, 50))
-	b = collect(LinRange(0, 8, 50))
-	global z = [loglikelihood(distr8_1, [b, a]) for a in a, b in b]
-	m, i = findmax(z)
-	maxz = [a[i[1]], b[i[1]], z[i]]
-	println(maxz)
-	wireframe(a, b, z, axis=(type=Axis3,))
-end
-
-# ╔═╡ 2e060389-0b27-4182-a871-a6bd889e746f
-my_μ = [summary_value(ms8_1s, "a", "mean"), summary_value(ms8_1s, "b", "mean")]
-
-# ╔═╡ e6e8becb-30ed-48a8-9ac2-3470e4798778
-my_Σ = cov([post8_1s.a post8_1s.b])
-
-# ╔═╡ f5a8786b-1d88-4070-9ea1-abf2c4506523
-let
-	f = Figure(; size=default_figure_resolution)
-	ax = Axis(f[1, 1]; title="(â, b̂) and covariance matrix derivative")
-	lines!(getellipsepoints(my_μ, my_Σ)..., label="95% confidence interval of derivative", color=:black)
-	lines!(getellipsepoints(my_μ, my_Σ, 0.5)..., label="50% confidence interval of derivative", color=:darkred)
-	scatter!(post8_1s.a, post8_1s.b; markersize=4)
-	axislegend(position=:rt)
-	f
-end
-
-# ╔═╡ 09b4223c-ef55-4255-bd9b-91683ce3c3cb
-let
-	f = Figure(; size=default_figure_resolution)
-	ax = Axis(f[1, 1]; title="(â, b̂) and covariance matrix derivative")
-	poly!(Point2f.(zip(getellipsepoints(my_μ, my_Σ)...)); color=(:yellow, 0.5))
-	poly!(Point2f.(zip(getellipsepoints(my_μ, my_Σ, 0.50)...)); color=(:lightgrey, 0.5))
-	lines!(getellipsepoints(my_μ, my_Σ)..., label="95% confidence interval of derivative", color=:black)
-	lines!(getellipsepoints(my_μ, my_Σ, 0.5)..., label="50% confidence interval of derivative", color=:darkred)
-	scatter!(post8_1s.a, post8_1s.b; markersize=4)
-	axislegend(position=:rt)
-	f
-end
-
 # ╔═╡ 261db479-f8cf-42b3-86d8-547facbe32e9
 md" ### 8.2 Influence of individual points in a fitted regression."
 
-# ╔═╡ ff062913-8600-476a-a87d-3ea953364240
-let
-	f = Figure(; size=default_figure_resolution)
-	ax = Axis(f[1, 1]; title="Regression line and influence of 20 selected observations", xlabel="x", ylabel="y")
-	x_range = LinRange(minimum(sim.x), maximum(sim.x), 200)
-	y_res = mean.(link(post8_1s, (r,x) -> r.a + x * r.b, x_range))
-	select_obs = 1:10:200
-	scatter!(sim.x[select_obs], sim.y[select_obs]; markersize=4)
-	lines!(x_range, y_res; color=:darkred)
-	for ind in select_obs
-		ymin = min(sim.y[ind], y_res[ind])
-		ymax = max(sim.y[ind], y_res[ind])
-		lines!([sim.x[ind], sim.x[ind]], [ymin, ymax]; color=:lightgrey)
-	end
-	f
-end
-
 # ╔═╡ 6ef207a8-ed88-41a9-b5fe-e3b2f9437362
 md" ### 8.3 Least squares slope as a weighted average of slopes of pairs."
-
-# ╔═╡ 9c342d3b-eed4-4665-9211-6543030be4db
-let
-	s1 = sum([(sim.x[i]-sim.x[j]) * (sim.y[i]-sim.y[j]) for i in 1:length(sim.x), j in 1:length(sim.y)])
-	s2 = sum([(sim.x[i]-sim.x[j])^2 for i in 1:length(sim.x), j in 1:length(sim.y)])
-	(weighted_slopes = round(s1/s2; digits=5), least_squares=estimate_comparison[2, :least_squares])
-end
 
 # ╔═╡ b300c3e8-db6b-4369-bace-ba8ef1e5cb35
 md" ### 8.4 Comparing two fitting functions: `glm` and `stan`."
@@ -403,6 +108,284 @@ quantile(post8_2s.b, [0.05, 0.95])
 # ╔═╡ 3ad4cc33-75f0-4068-a848-59f6cd1e928c
 fake_lm = lm(@formula(y ~ x), fake)
 
+# ╔═╡ 19540997-ed1b-4445-8c61-06dc2452b4f8
+hibbs = CSV.read(ros_datadir("ElectionsEconomy", "hibbs.csv"), DataFrame)
+
+# ╔═╡ cdaeb7b2-a99e-46f2-9823-ba657134bd2e
+md" ###### Least squares, using the matrix formula (8.2), with σ̂ from (8.5):"
+
+# ╔═╡ 17a2f7fb-3100-4783-84f5-b6041e610c58
+ls_hibbs = let
+	X = [ones(nrow(hibbs)) hibbs.growth]
+	â, b̂ = (X' * X) \ (X' * hibbs.vote)
+	n = nrow(hibbs)
+	r = hibbs.vote .- (â .+ b̂ .* hibbs.growth)
+	σ̂ = sqrt(sum(r .^ 2) / (n - 2))
+	(a = â, b = b̂, sigma = σ̂)
+end
+
+# ╔═╡ 0cd5a9ac-d42c-44ed-8b12-ffe9c627e94c
+md" ###### The same estimates from (8.3) and (8.4):"
+
+# ╔═╡ a81ac652-2c14-4b21-b46f-48f400d26849
+let
+	x, y = hibbs.growth, hibbs.vote
+	b̂ = sum((x .- mean(x)) .* (y .- mean(y))) / sum((x .- mean(x)) .^ 2)
+	(a = mean(y) - b̂ * mean(x), b = b̂)
+end
+
+# ╔═╡ 8188ccf7-c3c6-4f8c-b7ee-9d692a726c7e
+md" ###### Residual sum of squares at a few values of (a, b):"
+
+# ╔═╡ f6a65b1d-b36b-41ed-a1b5-1048cc91bf74
+rss(x, y, a, b) = sum((y .- (a .+ b .* x)) .^ 2)
+
+# ╔═╡ ba0a1e73-e3ca-4abf-9219-2bc8d2a0266a
+DataFrame([(a = a, b = b, rss = round(rss(hibbs.growth, hibbs.vote, a, b); digits=1))
+	for (a, b) in [(46.2, 3.1), (46.0, 3.1), (46.4, 3.1), (46.2, 2.9), (46.2, 3.3)]])
+
+# ╔═╡ 515f073c-a365-4ce7-9297-3f009666b9f7
+let
+	(; a, b) = ls_hibbs
+	f = Figure(; size=default_figure_resolution)
+	ax = Axis(f[1, 1]; title="RSS as a function of a (b = $(round(b; digits=2)))", xlabel="a", ylabel="RSS")
+	a_range = LinRange(a - 4, a + 4, 100)
+	lines!(a_range, [rss(hibbs.growth, hibbs.vote, k, b) for k in a_range])
+	vlines!(ax, a; color=:grey, linestyle=:dash)
+	ax = Axis(f[1, 2]; title="RSS as a function of b (a = $(round(a; digits=2)))", xlabel="b", ylabel="RSS")
+	b_range = LinRange(b - 2, b + 2, 100)
+	lines!(b_range, [rss(hibbs.growth, hibbs.vote, a, k) for k in b_range])
+	vlines!(ax, b; color=:grey, linestyle=:dash)
+	f
+end
+
+# ╔═╡ 18788780-69d7-4de7-a336-e59803db6039
+md" ###### Maximum likelihood: the log of the likelihood (8.6), without priors."
+
+# ╔═╡ 15bc419d-0ba5-443f-a006-91ec01dd8388
+loglik(x, y, a, b, σ) = sum(logpdf.(Normal.(a .+ b .* x, σ), y))
+
+# ╔═╡ db4e904e-0c44-42a7-9520-d74e9c374dc2
+mle_hibbs = let
+	negll(θ) = -loglik(hibbs.growth, hibbs.vote, θ[1], θ[2], exp(θ[3]))  # σ = exp(θ[3]) > 0
+	θ = Optim.minimizer(optimize(negll, [50.0, 0.0, 1.0], BFGS()))
+	(a = θ[1], b = θ[2], sigma = exp(θ[3]))
+end
+
+# ╔═╡ 6dfe675b-18a1-4ac0-8fc7-7ee05719bb38
+md" ###### The maximum likelihood estimate of σ divides by n, not n - 2:"
+
+# ╔═╡ 542374b2-8b2c-4e12-b968-2dab85507cdc
+let
+	n = nrow(hibbs)
+	(; a, b) = ls_hibbs
+	(sigma_n = sqrt(rss(hibbs.growth, hibbs.vote, a, b) / n),
+		sigma_n_minus_2 = sqrt(rss(hibbs.growth, hibbs.vote, a, b) / (n - 2)))
+end
+
+# ╔═╡ fd0d6cc9-66a4-4bb1-b259-abe26f413973
+md" ###### With flat priors, CmdStan's `Optimize()` also gives the maximum likelihood estimate:"
+
+# ╔═╡ 38992164-41fe-459f-b52e-51f7f0477229
+stan8_1f = "
+data {
+	int<lower=1> N;
+	vector[N] x;
+	vector[N] y;
+}
+parameters {
+	real a;
+	real b;
+	real<lower=0> sigma;
+}
+model {
+	y ~ normal(a + b * x, sigma);  // no priors: flat
+}";
+
+# ╔═╡ 5d23e77e-d529-40e1-8fc9-6584d4102be8
+opt_hibbs = let
+	global m8_1f = StanModel("m8_1f", stan8_1f)
+	opt = stan(m8_1f, Optimize(); data=(N=nrow(hibbs), x=hibbs.growth, y=hibbs.vote))
+	df = DataFrame(opt)
+	(a = df.a[1], b = df.b[1], sigma = df.sigma[1])
+end
+
+# ╔═╡ 8ffe8101-da52-4bae-a921-788b8f50f8ac
+md" ###### Bayesian fit, with weak priors scaled to the data as in rstanarm:"
+
+# ╔═╡ 25636ef7-6b96-4f2c-9380-ed37cfab1ab2
+stan8_1 = "
+data {
+	int<lower=1> N;
+	vector[N] x;
+	vector[N] y;
+}
+transformed data {
+	real sy = sd(y);
+	real sx = sd(x);
+}
+parameters {
+	real a;
+	real b;
+	real<lower=0> sigma;
+}
+model {
+	a ~ normal(mean(y), 2.5 * sy);
+	b ~ normal(0, 2.5 * sy / sx);
+	sigma ~ exponential(1 / sy);
+	y ~ normal(a + b * x, sigma);
+}";
+
+# ╔═╡ 46dd93bd-159c-49ae-b0bb-ac94cd701dae
+let
+	data = (N=nrow(hibbs), x=hibbs.growth, y=hibbs.vote)
+	global m8_1s = StanModel("m8_1s", stan8_1)
+	global fit8_1s = stan(m8_1s, Sample(); data)
+	fit_summary(fit8_1s)
+end
+
+# ╔═╡ 62656309-d5dc-45be-9e45-fcb02efd3683
+begin
+	post8_1s = posterior_df(fit8_1s)
+	ms8_1s = model_summary(post8_1s, [:a, :b, :sigma])
+end
+
+# ╔═╡ 645e222b-d862-483d-a00b-497e4cff4f89
+md" ###### Compare the estimates:"
+
+# ╔═╡ dcc8a2f1-c837-447c-a4c2-ebeacc85176a
+DataFrame(
+	parameter = ["a", "b", "sigma"],
+	least_squares = round.(collect(ls_hibbs); digits=2),
+	max_likelihood = round.(collect(mle_hibbs); digits=2),
+	cmdstan_optimize = round.(collect(opt_hibbs); digits=2),
+	stan_median = round.(ms8_1s.median; digits=2),
+	stan_mad_sd = round.(ms8_1s.mad_sd; digits=2))
+
+# ╔═╡ d92c632c-668a-4879-9aa1-b23ffe118fd5
+md" ###### Standard errors and covariance of (â, b̂), from the curvature of the log likelihood:"
+
+# ╔═╡ c3b05bec-d03a-4307-b12c-1ed8ab8c67df
+ls_cov = let
+	X = [ones(nrow(hibbs)) hibbs.growth]
+	ls_hibbs.sigma^2 * inv(X' * X)
+end
+
+# ╔═╡ 631a52f4-5ebc-4106-9653-8e700b3f5904
+(a_se = sqrt(ls_cov[1, 1]), b_se = sqrt(ls_cov[2, 2]), correlation = ls_cov[1, 2] / sqrt(ls_cov[1, 1] * ls_cov[2, 2]))
+
+# ╔═╡ ea26f403-47b3-46a2-b593-0bc7a7777b2c
+let
+	(; a, b, sigma) = ls_hibbs
+	a_se, b_se = sqrt.(diag(ls_cov))
+	a_grid = LinRange(40, 52, 80)
+	b_grid = LinRange(0.5, 6, 80)
+	ll = [loglik(hibbs.growth, hibbs.vote, ag, bg, sigma) for ag in a_grid, bg in b_grid]
+	f = Figure(; size=(1200, 450))
+	ax = Axis3(f[1, 1]; title="likelihood, p(y | a, b)", xlabel="a", ylabel="b", zlabel="")
+	surface!(ax, a_grid, b_grid, exp.(ll .- maximum(ll)))
+	ax = Axis(f[1, 2]; title="(â ± 1 std err, b̂ ± 1 std err)", xlabel="a", ylabel="b")
+	limits!(ax, 40, 52, 0.5, 6)
+	errorbars!(ax, [a], [b], [a_se]; direction=:x, whiskerwidth=8, color=:black)
+	errorbars!(ax, [a], [b], [b_se]; whiskerwidth=8, color=:black)
+	scatter!(ax, [a], [b]; color=:black)
+	ax = Axis(f[1, 3]; title="(â, b̂) and covariance matrix", xlabel="a", ylabel="b")
+	limits!(ax, 40, 52, 0.5, 6)
+	lines!(ax, getellipsepoints([a, b], ls_cov, 0.68)...; color=:black)
+	scatter!(ax, [a], [b]; color=:black)
+	f
+end
+
+# ╔═╡ d3c08ef0-6124-4b12-8c43-7d3b80cbde40
+let
+	â = summary_value(ms8_1s, :a, :median)
+	b̂ = summary_value(ms8_1s, :b, :median)
+	x = LinRange(-0.5, 4.5, 100)
+	f = Figure(; size=default_figure_resolution)
+	ax = Axis(f[1, 1]; title="Data and linear fit", xlabel="x", ylabel="y")
+	scatter!(hibbs.growth, hibbs.vote; color=:black)
+	lines!(x, â .+ b̂ .* x)
+	text!(2.0, 48; text="y = $(round(â; digits=1)) + $(round(b̂; digits=1)) x")
+	ax = Axis(f[1, 2]; title="Data and range of possible linear fits", xlabel="x", ylabel="y")
+	for i in 1:50
+		lines!(x, post8_1s.a[i] .+ post8_1s.b[i] .* x; color=(:grey, 0.5))
+	end
+	scatter!(hibbs.growth, hibbs.vote; color=:black)
+	f
+end
+
+# ╔═╡ 33c3430c-7e6a-4ebf-9421-3b42d87f0e68
+md" ###### The negative correlation of a and b, shown with the posterior draws:"
+
+# ╔═╡ bc2c13c7-4e9d-4dbd-b991-8c9aef48e9ee
+let
+	μ = [mean(post8_1s.a), mean(post8_1s.b)]
+	Σ = cov([post8_1s.a post8_1s.b])
+	f = Figure(; size=default_figure_resolution)
+	ax = Axis(f[1, 1]; title="Posterior draws of (a, b) with 50% and 95% ellipses", xlabel="a", ylabel="b")
+	scatter!(post8_1s.a, post8_1s.b; markersize=3, color=(:grey, 0.5))
+	lines!(getellipsepoints(μ, Σ, 0.5)...; color=:darkred, label="50%")
+	lines!(getellipsepoints(μ, Σ, 0.95)...; color=:black, label="95%")
+	axislegend(; position=:rt)
+	f
+end
+
+# ╔═╡ 66faff25-b173-46c5-8635-dedce1c2bfae
+infl = let
+	Random.seed!(8)
+	x = collect(2.0:1.0:12.0)
+	y = 2 .+ 2 .* x .+ rand(Normal(0, 4), length(x))
+	b̂ = sum((x .- mean(x)) .* (y .- mean(y))) / sum((x .- mean(x)) .^ 2)
+	â = mean(y) - b̂ * mean(x)
+	(x = x, y = y, a = â, b = b̂)
+end
+
+# ╔═╡ 004edd7c-4920-4fdc-b0bc-b5fff13f94a3
+let
+	(; x, y, a, b) = infl
+	f = Figure(; size=default_figure_resolution)
+	ax = Axis(f[1, 1]; title="Rubber bands from each point to the least squares line", xlabel="x", ylabel="y")
+	for i in eachindex(x)
+		lines!([x[i], x[i]], [y[i], a + b * x[i]]; color=:grey)
+	end
+	lines!(1.5:0.1:12.5, a .+ b .* (1.5:0.1:12.5); color=:darkred)
+	scatter!(x, y; color=:black)
+	f
+end
+
+# ╔═╡ 4e835dae-f1e9-4767-b254-6f1cf51b0e37
+md" ###### Change in b̂ when yᵢ increases by 1, from (8.3): negative left of x̄, zero at x̄, positive right of it."
+
+# ╔═╡ 233f950f-4071-46e0-a03f-04c8150da1e3
+let
+	(; x) = infl
+	DataFrame(x = x, influence_on_b = round.((x .- mean(x)) ./ sum((x .- mean(x)) .^ 2); digits=4))
+end
+
+# ╔═╡ 22748059-6cb5-4829-bb03-a7600a8af673
+let
+	x, y = hibbs.growth, hibbs.vote
+	n = length(x)
+	s1 = sum((x[j] - x[i]) * (y[j] - y[i]) for i in 1:n, j in 1:n)
+	s2 = sum((x[j] - x[i])^2 for i in 1:n, j in 1:n)
+	(weighted_average_of_slopes = s1 / s2, least_squares_b = ls_hibbs.b)
+end
+
+# ╔═╡ ee73ddf1-5675-4c27-be25-666b76ca1fe8
+md" ###### For 10 data points and 2 coefficients, a 95% confidence interval uses the t distribution with 8 degrees of freedom:"
+
+# ╔═╡ f9337b58-d0d2-4774-b5e9-775f37d5be1a
+quantile(TDist(8), 0.975)
+
+# ╔═╡ 3956f0d2-ac27-4f73-974e-d175ebcc9972
+md" ###### Flat priors and optimization reproduce `lm`:"
+
+# ╔═╡ aed24ce4-db8f-4de2-863b-abbfd1a906bc
+let
+	opt = DataFrame(stan(m8_1f, Optimize(); data=(N=nrow(fake), x=fake.x, y=fake.y)))
+	(a = opt.a[1], b = opt.b[1], sigma = opt.sigma[1])
+end
+
 # ╔═╡ Cell order:
 # ╟─53cabf93-4721-4a94-8cf2-0027d6956c3d
 # ╟─80654ee5-415a-4d0f-a3e9-7aba64dbdaed
@@ -412,44 +395,43 @@ fake_lm = lm(@formula(y ~ x), fake)
 # ╟─9553193f-f338-470c-892c-2745ccac23a9
 # ╠═670da67b-fa90-41b9-99c1-e1aa403cb49e
 # ╟─5c1dee90-d13a-4069-83b2-b6939ae98862
-# ╠═59b3a003-5a89-418f-96c5-7970bfbb2602
-# ╠═2239ac13-f219-4307-b90b-bd88518793ee
-# ╠═8afd6e0c-fdb1-45a3-b0a4-7080c9fd8b20
-# ╠═cf572844-7459-44a5-921c-0756d3bed89e
-# ╠═b2e11cbd-2d58-45cc-a559-f35352872025
-# ╠═2393509b-bcae-4b6b-a552-ac5fba8fba3c
-# ╠═e4beb669-2a0f-4461-a2bf-fbd2691af3f6
-# ╠═e4c3b43a-0284-415f-a266-1be1a8750be9
-# ╟─10b2181b-e48d-44e8-8a8f-d45330def40d
-# ╠═39471f16-b364-41f4-bd57-42c4c5ac4e3f
-# ╠═10e19c62-edfe-456f-892a-03d17c6036ab
-# ╠═86be6ea3-e6ed-4616-893f-bc75ea799113
-# ╟─0f8587a5-fc88-4931-8e32-7d68dfcfc6e7
-# ╠═e8ab3389-de0b-4f54-b12d-5baac6820079
-# ╠═80b5d36e-281c-4915-9929-c3b088924358
-# ╠═302c8e0d-9db2-485b-b9fc-437327d1be45
-# ╠═957b21a4-583c-472e-8a09-cf34a6d71cc0
-# ╠═ed8009b1-a3ba-4ea6-b408-ba358e6062d0
-# ╟─1fb54c4a-8148-44f2-a50e-da1d57ea78e3
-# ╠═6e5e2cc2-dc9f-411c-b21b-e7cf1b0947a3
-# ╟─b92c2a39-02ff-4af2-9f64-d7d60277634b
-# ╠═200b3b06-2341-4648-a908-fdfac308bf36
-# ╠═71e0c365-79dd-40ad-b9ee-c3d9f84a757c
-# ╠═6034ad40-242d-4b6b-8f9f-1941572ed079
-# ╠═d0b9e895-d5cb-4593-8b96-474f9b7cf635
-# ╠═3d06f09a-c972-474b-8e57-c396cefb5e22
-# ╠═0f0348e5-86b6-4b18-b997-d742b2a64636
-# ╠═8f3f5bb6-0813-401a-a99c-491f62ded4ec
-# ╠═815acfd8-18e7-4c3e-a4df-e2fdb8a7ad78
-# ╠═2a3715b5-27c0-47c3-bcde-2375d512c428
-# ╠═2e060389-0b27-4182-a871-a6bd889e746f
-# ╠═e6e8becb-30ed-48a8-9ac2-3470e4798778
-# ╠═f5a8786b-1d88-4070-9ea1-abf2c4506523
-# ╠═09b4223c-ef55-4255-bd9b-91683ce3c3cb
+# ╠═19540997-ed1b-4445-8c61-06dc2452b4f8
+# ╟─cdaeb7b2-a99e-46f2-9823-ba657134bd2e
+# ╠═17a2f7fb-3100-4783-84f5-b6041e610c58
+# ╟─0cd5a9ac-d42c-44ed-8b12-ffe9c627e94c
+# ╠═a81ac652-2c14-4b21-b46f-48f400d26849
+# ╟─8188ccf7-c3c6-4f8c-b7ee-9d692a726c7e
+# ╠═f6a65b1d-b36b-41ed-a1b5-1048cc91bf74
+# ╠═ba0a1e73-e3ca-4abf-9219-2bc8d2a0266a
+# ╠═515f073c-a365-4ce7-9297-3f009666b9f7
+# ╟─18788780-69d7-4de7-a336-e59803db6039
+# ╠═15bc419d-0ba5-443f-a006-91ec01dd8388
+# ╠═db4e904e-0c44-42a7-9520-d74e9c374dc2
+# ╟─6dfe675b-18a1-4ac0-8fc7-7ee05719bb38
+# ╠═542374b2-8b2c-4e12-b968-2dab85507cdc
+# ╟─fd0d6cc9-66a4-4bb1-b259-abe26f413973
+# ╠═38992164-41fe-459f-b52e-51f7f0477229
+# ╠═5d23e77e-d529-40e1-8fc9-6584d4102be8
+# ╟─8ffe8101-da52-4bae-a921-788b8f50f8ac
+# ╠═25636ef7-6b96-4f2c-9380-ed37cfab1ab2
+# ╠═46dd93bd-159c-49ae-b0bb-ac94cd701dae
+# ╠═62656309-d5dc-45be-9e45-fcb02efd3683
+# ╟─645e222b-d862-483d-a00b-497e4cff4f89
+# ╠═dcc8a2f1-c837-447c-a4c2-ebeacc85176a
+# ╟─d92c632c-668a-4879-9aa1-b23ffe118fd5
+# ╠═c3b05bec-d03a-4307-b12c-1ed8ab8c67df
+# ╠═631a52f4-5ebc-4106-9653-8e700b3f5904
+# ╠═ea26f403-47b3-46a2-b593-0bc7a7777b2c
+# ╠═d3c08ef0-6124-4b12-8c43-7d3b80cbde40
+# ╟─33c3430c-7e6a-4ebf-9421-3b42d87f0e68
+# ╠═bc2c13c7-4e9d-4dbd-b991-8c9aef48e9ee
 # ╟─261db479-f8cf-42b3-86d8-547facbe32e9
-# ╠═ff062913-8600-476a-a87d-3ea953364240
+# ╠═66faff25-b173-46c5-8635-dedce1c2bfae
+# ╠═004edd7c-4920-4fdc-b0bc-b5fff13f94a3
+# ╟─4e835dae-f1e9-4767-b254-6f1cf51b0e37
+# ╠═233f950f-4071-46e0-a03f-04c8150da1e3
 # ╟─6ef207a8-ed88-41a9-b5fe-e3b2f9437362
-# ╠═9c342d3b-eed4-4665-9211-6543030be4db
+# ╠═22748059-6cb5-4829-bb03-a7600a8af673
 # ╟─b300c3e8-db6b-4369-bace-ba8ef1e5cb35
 # ╠═e01b2475-ef68-48a8-9e80-7b17a5e2848d
 # ╠═2c931278-db26-4ed6-9ddf-06b901fccf26
@@ -457,3 +439,7 @@ fake_lm = lm(@formula(y ~ x), fake)
 # ╠═2eddfc5f-75dd-44c8-8032-925288fe6fb9
 # ╠═77f16b11-a425-4214-b59a-f7e2aa21af78
 # ╠═3ad4cc33-75f0-4068-a848-59f6cd1e928c
+# ╟─ee73ddf1-5675-4c27-be25-666b76ca1fe8
+# ╠═f9337b58-d0d2-4774-b5e9-775f37d5be1a
+# ╟─3956f0d2-ac27-4f73-974e-d175ebcc9972
+# ╠═aed24ce4-db8f-4de2-863b-abbfd1a906bc
