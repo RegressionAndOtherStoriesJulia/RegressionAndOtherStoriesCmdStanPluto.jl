@@ -75,9 +75,6 @@ arm_datadir()
 # ╔═╡ 1a468606-361d-4f22-8c06-107ef789401d
 ros_datadir()
 
-# ╔═╡ 583ef308-a202-43d7-9fd2-cfbc1d1dcbb0
-armm_datadir()
-
 # ╔═╡ 35bee056-5cd8-48ee-b9c0-74a8b53229bd
 hibbs_lm = lm(@formula(vote ~ growth), hibbs)
 
@@ -700,7 +697,6 @@ stan_variables(fit1_5s)
 # ╠═d830f41c-0fb6-4bff-9fe0-0bd51f444779
 # ╠═23d26498-9ef8-4698-b4fc-d7a586b118fb
 # ╠═1a468606-361d-4f22-8c06-107ef789401d
-# ╠═583ef308-a202-43d7-9fd2-cfbc1d1dcbb0
 # ╠═35bee056-5cd8-48ee-b9c0-74a8b53229bd
 # ╠═3c4672aa-d17e-4681-9863-9ee026fefee6
 # ╠═a9970ef7-1e0e-4976-b8c9-1db4dd3a222b
