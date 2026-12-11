@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.19.36
+# v1.1.0
 
 using Markdown
 using InteractiveUtils
@@ -46,67 +46,6 @@ md"##### A typical set of Julia packages to include in notebooks."
 
 # ╔═╡ 5c1dee90-d13a-4069-83b2-b6939ae98862
 md"### 8.1 Least squares, maximum likelihood, and Bayesian inference."
-
-# ╔═╡ 261db479-f8cf-42b3-86d8-547facbe32e9
-md" ### 8.2 Influence of individual points in a fitted regression."
-
-# ╔═╡ 6ef207a8-ed88-41a9-b5fe-e3b2f9437362
-md" ### 8.3 Least squares slope as a weighted average of slopes of pairs."
-
-# ╔═╡ b300c3e8-db6b-4369-bace-ba8ef1e5cb35
-md" ### 8.4 Comparing two fitting functions: `glm` and `stan`."
-
-# ╔═╡ e01b2475-ef68-48a8-9e80-7b17a5e2848d
-stan8_2 = "
-data {
-	int<lower=1> N;    	// total number of observations
-	vector[N] x;    	// Independent variable: growth
-	vector[N] y;      	// Dependent variable: votes 
-}
-parameters {
-	real b;              // Coefficient independent variable
-	real a;              // Intercept
-	real<lower=0> sigma; // dispersion parameter
-}
-model {
-	vector[N] mu;
-
-	// priors including constants
-	a ~ normal(0, 50);
-	b ~ normal(0, 50);
-  	sigma ~ uniform(0, 50);
-
-	mu = a + b * x;
-
-	// likelihood including constants
-	y ~ normal(mu, sigma);
-}";
-
-# ╔═╡ 2c931278-db26-4ed6-9ddf-06b901fccf26
-let
-	x = LinRange(1, 10, 10)
-	y = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55]
-	global fake = DataFrame(x = x, y = y)
-	data = (N = nrow(fake), x = fake.x, y = fake.y)
-	global m8_2s = StanModel("m8_2s", stan8_2)
-	global fit8_2s = stan(m8_2s, Sample(); data)
-	fit_summary(fit8_2s)
-end
-
-# ╔═╡ ebea0c5b-fa4d-4bad-8966-ef25b084ebf5
-begin
-	post8_2s = posterior_df(fit8_2s)
-	ms8_2s = model_summary(post8_2s, [:a, :b, :sigma])
-end
-
-# ╔═╡ 2eddfc5f-75dd-44c8-8032-925288fe6fb9
-quantile(post8_2s.b, [0.025, 0.975])
-
-# ╔═╡ 77f16b11-a425-4214-b59a-f7e2aa21af78
-quantile(post8_2s.b, [0.05, 0.95])
-
-# ╔═╡ 3ad4cc33-75f0-4068-a848-59f6cd1e928c
-fake_lm = lm(@formula(y ~ x), fake)
 
 # ╔═╡ 19540997-ed1b-4445-8c61-06dc2452b4f8
 hibbs = CSV.read(ros_datadir("ElectionsEconomy", "hibbs.csv"), DataFrame)
@@ -330,6 +269,9 @@ let
 	f
 end
 
+# ╔═╡ 261db479-f8cf-42b3-86d8-547facbe32e9
+md" ### 8.2 Influence of individual points in a fitted regression."
+
 # ╔═╡ 66faff25-b173-46c5-8635-dedce1c2bfae
 infl = let
 	Random.seed!(8)
@@ -362,6 +304,9 @@ let
 	DataFrame(x = x, influence_on_b = round.((x .- mean(x)) ./ sum((x .- mean(x)) .^ 2); digits=4))
 end
 
+# ╔═╡ 6ef207a8-ed88-41a9-b5fe-e3b2f9437362
+md" ### 8.3 Least squares slope as a weighted average of slopes of pairs."
+
 # ╔═╡ 22748059-6cb5-4829-bb03-a7600a8af673
 let
 	x, y = hibbs.growth, hibbs.vote
@@ -370,6 +315,61 @@ let
 	s2 = sum((x[j] - x[i])^2 for i in 1:n, j in 1:n)
 	(weighted_average_of_slopes = s1 / s2, least_squares_b = ls_hibbs.b)
 end
+
+# ╔═╡ b300c3e8-db6b-4369-bace-ba8ef1e5cb35
+md" ### 8.4 Comparing two fitting functions: `glm` and `stan`."
+
+# ╔═╡ e01b2475-ef68-48a8-9e80-7b17a5e2848d
+stan8_2 = "
+data {
+	int<lower=1> N;    	// total number of observations
+	vector[N] x;    	// Independent variable: growth
+	vector[N] y;      	// Dependent variable: votes 
+}
+parameters {
+	real b;              // Coefficient independent variable
+	real a;              // Intercept
+	real<lower=0> sigma; // dispersion parameter
+}
+model {
+	vector[N] mu;
+
+	// priors including constants
+	a ~ normal(0, 50);
+	b ~ normal(0, 50);
+  	sigma ~ uniform(0, 50);
+
+	mu = a + b * x;
+
+	// likelihood including constants
+	y ~ normal(mu, sigma);
+}";
+
+# ╔═╡ 2c931278-db26-4ed6-9ddf-06b901fccf26
+let
+	x = LinRange(1, 10, 10)
+	y = [1, 1, 2, 3, 5, 8, 13, 21, 34, 55]
+	global fake = DataFrame(x = x, y = y)
+	data = (N = nrow(fake), x = fake.x, y = fake.y)
+	global m8_2s = StanModel("m8_2s", stan8_2)
+	global fit8_2s = stan(m8_2s, Sample(); data)
+	fit_summary(fit8_2s)
+end
+
+# ╔═╡ ebea0c5b-fa4d-4bad-8966-ef25b084ebf5
+begin
+	post8_2s = posterior_df(fit8_2s)
+	ms8_2s = model_summary(post8_2s, [:a, :b, :sigma])
+end
+
+# ╔═╡ 2eddfc5f-75dd-44c8-8032-925288fe6fb9
+quantile(post8_2s.b, [0.025, 0.975])
+
+# ╔═╡ 77f16b11-a425-4214-b59a-f7e2aa21af78
+quantile(post8_2s.b, [0.05, 0.95])
+
+# ╔═╡ 3ad4cc33-75f0-4068-a848-59f6cd1e928c
+fake_lm = lm(@formula(y ~ x), fake)
 
 # ╔═╡ ee73ddf1-5675-4c27-be25-666b76ca1fe8
 md" ###### For 10 data points and 2 coefficients, a 95% confidence interval uses the t distribution with 8 degrees of freedom:"
