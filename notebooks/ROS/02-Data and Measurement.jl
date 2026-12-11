@@ -379,8 +379,155 @@ end
 # ╔═╡ 6b5e6ea1-a66f-4c4b-b220-ebc05f96ea5e
 md" ### 2.4 Data and adjustment."
 
-# ╔═╡ fb925b13-efa2-4d77-8e75-e00cfd294902
-md" #### Not yet done."
+# ╔═╡ 03c99851-14fb-4a2e-8277-e29a6ec84014
+md" #### Concentration of names (figure 2.9)."
+
+# ╔═╡ c63c7e7a-803e-4fd4-9d48-da39e431ae40
+topten = let
+	years = 1880:2010
+	df = DataFrame(year=years, boys=0.0, girls=0.0)
+	for (i, y) in enumerate(years)
+		for (sex, col) in (("M", :boys), ("F", :girls))
+			counts = cleannames[cleannames.sex .== sex, "X$y"]
+			df[i, col] = 100 * sum(partialsort(counts, 1:10; rev=true)) / sum(counts)
+		end
+	end
+	df
+end
+
+# ╔═╡ c8e09cf4-90f4-470c-99bd-b7e282470b37
+let
+	f = Figure(; size=default_figure_resolution)
+	ax = Axis(f[1, 1]; title="Total popularity of top 10 names each year, by sex",
+		xlabel="Year", ylabel="Percentage of all names that year", xticks=1900:50:2000)
+	ylims!(ax, 0, 45)
+	lines!(topten.year, topten.boys; color=:darkblue)
+	lines!(topten.year, topten.girls; color=:darkred)
+	text!(1902, 35; text="Boys", fontsize=15)
+	text!(1911, 20; text="Girls", fontsize=15)
+	f
+end
+
+# ╔═╡ 2c8c52c6-0151-4055-ba7a-79b45a94a6b4
+md" #### Swings in congressional elections (figure 2.10)."
+
+# ╔═╡ f4499516-705a-4e13-94d5-f08ebd5d40df
+congress = CSV.read(ros_datadir("Congress", "congress_swings.csv"), DataFrame)
+
+# ╔═╡ b75d0cd7-95ab-4230-a57b-9ac84d2ae0e7
+let
+	regions = ["Northeast", "Midwest", "South", "West"]
+	f = Figure(; size=(1000, 750))
+	for (row, year) in enumerate([1948, 1968, 1988])
+		c1 = congress[congress.year .== year, :]
+		c2 = congress[congress.year .== year + 2, :]
+		region = c1.state .÷ 20 .+ 1
+		dvote1 = c1.dvote ./ (c1.dvote .+ c1.rvote)
+		dvote2 = c2.dvote ./ (c2.dvote .+ c2.rvote)
+		contested = (abs.(dvote1 .- 0.5) .< 0.3) .& (abs.(dvote2 .- 0.5) .< 0.3)
+		Label(f[row, 0], "$year\nto\n$(year + 2)"; tellheight=false)
+		for j in 1:4
+			ax = Axis(f[row, j]; title = row == 1 ? regions[j] : "",
+				ylabel = j == 1 ? "Vote swing" : "",
+				xlabel = row == 3 ? "Dem. vote in election 1" : "",
+				xticks = ([0.25, 0.5, 0.75], ["25%", "50%", "75%"]),
+				yticks = ([-0.25, 0, 0.25], ["-25%", "0", "25%"]),
+				xticklabelsvisible = row == 3,
+				xgridvisible=false, ygridvisible=false)
+			limits!(ax, 0.15, 0.85, -0.4, 0.35)
+			hlines!(ax, 0; color=:black, linewidth=1)
+			# Gray: incumbents running for reelection; black: open seats
+			for (inc, col, ms) in ((1, :gray60, 4), (0, :black, 7))
+				ok = contested .& (abs.(c1.inc) .== inc) .& (region .== j)
+				scatter!(ax, dvote1[ok], dvote2[ok] .- dvote1[ok]; color=col, markersize=ms)
+			end
+		end
+	end
+	f
+end
+
+# ╔═╡ 58ee119b-786d-4d60-9dbb-aca80ca8c4ef
+md" Figure 2.5 (redistricting) is not included: ROS-Examples has the plot, but not its data."
+
+# ╔═╡ 3edd379f-ffe8-4b85-a5ff-55e9634fb00a
+md" #### Age adjustment of death rates (figures 2.11 and 2.12)."
+
+# ╔═╡ 5aa01ba0-30f7-4b38-94cf-e31e3c1dafb6
+deaths = CSV.read(ros_datadir("AgePeriodCohort", "white_nonhisp_death_rates_by_sex.csv"), DataFrame)
+
+# ╔═╡ 61473377-ac70-462d-8367-fe4764d03c17
+mortality = let
+	d = deaths[45 .<= deaths.Age .<= 54, :]
+	both = combine(groupby(d, [:Year, :Age]), :Deaths => sum => :Deaths,
+		:Population => sum => :Population)
+	sort!(both, [:Year, :Age])
+	pop(y) = both[both.Year .== y, :Population]
+	rate(y) = both[both.Year .== y, :Deaths] ./ pop(y)
+	wmean(x, w) = sum(x .* w) / sum(w)
+	years = 1999:2013
+	df = DataFrame(year=years)
+	df.raw = [sum(both[both.Year .== y, :Deaths]) / sum(pop(y)) for y in years]
+	df.avg_age = [wmean(45:54, pop(y)) for y in years]
+	# Expected if the age-specific rates had stayed at their 2013 level
+	df.expected = [wmean(rate(2013), pop(y)) for y in years]
+	# Age adjusted: uniform, 1999 and 2013 age distributions
+	df.adj_flat = [mean(rate(y)) for y in years]
+	df.adj_1999 = [wmean(rate(y), pop(1999)) for y in years]
+	df.adj_2013 = [wmean(rate(y), pop(2013)) for y in years]
+	for (male, col) in ((0, :women), (1, :men))
+		s = d[d.Male .== male, :]
+		df[!, col] = [mean(s[s.Year .== y, :Rate]) for y in years]
+	end
+	df
+end
+
+# ╔═╡ eff4d640-d6ec-431c-83f8-ad4247f7b94d
+let
+	m = mortality
+	f = Figure(; size=(1200, 450))
+	ax = Axis(f[1, 1]; title="Raw death rates\nfor 45-54-year-old non-Hisp whites",
+		ylabel="Death rate among non-Hisp whites 45-54")
+	lines!(ax, m.year, m.raw; color=:black)
+	ax = Axis(f[1, 2]; title="But the average age in this group is going up!",
+		ylabel="Avg age among non-Hisp whites 45-54")
+	lines!(ax, m.year, m.avg_age; color=:black)
+	ax = Axis(f[1, 3]; title="The trend in raw death rates since 2005\ncan be explained by age-aggregation bias",
+		ylabel="Death rate for 45-54 non-Hisp whites")
+	lines!(ax, m.year, m.raw; color=:black)
+	lines!(ax, m.year, m.expected; color=:green4)
+	text!(ax, 2005.5, 0.00395; text="Raw death rate", align=(:center, :center))
+	text!(ax, 2001.5, 0.00408; text="Expected just from\nage shift", color=:green4,
+		align=(:center, :center))
+	f
+end
+
+# ╔═╡ 6632c7eb-d1a2-4865-8b8c-5187cb2bf31f
+let
+	m = mortality
+	rel(x) = x ./ x[1]
+	f = Figure(; size=(1200, 450))
+	ax = Axis(f[1, 1]; title="Trend in age-adjusted death rate\nfor 45-54-year-old non-Hisp whites",
+		ylabel="Age-adj death rate, relative to 1999")
+	lines!(ax, m.year, rel(m.adj_flat); color=:black)
+	ax = Axis(f[1, 2]; title="It doesn't matter too much what age adjustment\nyou use for 45-54-year-old non-Hisp whites",
+		ylabel="Age-adj death rate, relative to 1999")
+	lines!(ax, m.year, rel(m.adj_flat); color=:black)
+	lines!(ax, m.year, rel(m.adj_1999); color=:black, linestyle=:dash)
+	lines!(ax, m.year, rel(m.adj_2013); color=:black, linestyle=:dot)
+	text!(ax, 2003, 1.055; text="Using 1999\nage dist", align=(:center, :center))
+	text!(ax, 2004, 1.030; text="Using 2013\nage dist", align=(:center, :center))
+	ax = Axis(f[1, 3]; title="Age-adjusted death rates for non-Hispanic whites\naged 45-54: Trends for women and men",
+		ylabel="Death rate relative to 1999")
+	ylims!(ax, 1, 1.1)
+	lines!(ax, m.year, rel(m.women); color=:red)
+	lines!(ax, m.year, rel(m.men); color=:blue)
+	text!(ax, 2011.5, 1.068; text="Women", color=:red, align=(:center, :center))
+	text!(ax, 2010.5, 1.014; text="Men", color=:blue, align=(:center, :center))
+	f
+end
+
+# ╔═╡ 9e210c47-46ba-4355-a302-586018adcad3
+md" Figure 2.13 (death rates by region) is not included: its data are not in ROS-Examples."
 
 # ╔═╡ Cell order:
 # ╟─eb7ea04a-da52-4e69-ac3e-87dc7f014652
@@ -425,5 +572,17 @@ md" #### Not yet done."
 # ╠═738c9b8c-1b2c-4f70-92c5-fe8fb1e252cc
 # ╠═4ef9003a-84fa-4b2f-baa6-d43fd059ed89
 # ╠═243ee045-12b7-40e5-a1a6-3a0a598d7cdd
+# ╟─03c99851-14fb-4a2e-8277-e29a6ec84014
+# ╠═c63c7e7a-803e-4fd4-9d48-da39e431ae40
+# ╠═c8e09cf4-90f4-470c-99bd-b7e282470b37
+# ╟─2c8c52c6-0151-4055-ba7a-79b45a94a6b4
+# ╠═f4499516-705a-4e13-94d5-f08ebd5d40df
+# ╠═b75d0cd7-95ab-4230-a57b-9ac84d2ae0e7
+# ╟─58ee119b-786d-4d60-9dbb-aca80ca8c4ef
 # ╟─6b5e6ea1-a66f-4c4b-b220-ebc05f96ea5e
-# ╟─fb925b13-efa2-4d77-8e75-e00cfd294902
+# ╟─3edd379f-ffe8-4b85-a5ff-55e9634fb00a
+# ╠═5aa01ba0-30f7-4b38-94cf-e31e3c1dafb6
+# ╠═61473377-ac70-462d-8367-fe4764d03c17
+# ╠═eff4d640-d6ec-431c-83f8-ad4247f7b94d
+# ╠═6632c7eb-d1a2-4865-8b8c-5187cb2bf31f
+# ╟─9e210c47-46ba-4355-a302-586018adcad3
