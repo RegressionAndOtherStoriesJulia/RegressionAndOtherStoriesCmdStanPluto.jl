@@ -65,25 +65,6 @@ std(residuals(hibbs_lm))
 # ╔═╡ 896816d9-6885-44d8-88a6-e4479e39068e
 coef(hibbs_lm)
 
-# ╔═╡ 480baf32-0f8b-4fd3-9712-99fa31456f78
-let
-	â = round(summary_value(ms7_1s, :a, :median); digits=1)
-	b̂ = round(summary_value(ms7_1s, :b, :median); digits=1)
-	fig = Figure(; size=default_figure_resolution)
-	xlabel = "Average recent growth in personal income [%]"
-	ylabel = "Incumbent party's vote share [%]"
-	ax = Axis(fig[1, 1]; title="Forecasting the election from the economy", xlabel, ylabel)
-	for (ind, yr) in enumerate(hibbs.year)
-		text!(hibbs.growth[ind], hibbs.vote[ind]; text="$(yr)", fontsize=10)
-	end
-	x = LinRange(minimum(hibbs.growth), maximum(hibbs.growth), 100)
-	ax = Axis(fig[1, 2]; title="Data and linear fit", xlabel, ylabel)
-	scatter!(hibbs.growth, hibbs.vote)
-	lines!(x, coef(hibbs_lm)[1] .+ coef(hibbs_lm)[2] .* x; color=:darkred)
-	text!(2.0, 48; text="y = $(â) + $(b̂) x")
-	fig
-end
-
 # ╔═╡ 21b35727-bce3-432c-a7bf-30c08be527da
 stan7_1 = "
 data {
@@ -129,6 +110,25 @@ begin
 	 post7_1s = posterior_df(fit7_1s)
 	 ms7_1s = model_summary(post7_1s, [:a, :b, :sigma])
  end
+
+# ╔═╡ 480baf32-0f8b-4fd3-9712-99fa31456f78
+let
+	â = round(summary_value(ms7_1s, :a, :median); digits=1)
+	b̂ = round(summary_value(ms7_1s, :b, :median); digits=1)
+	fig = Figure(; size=default_figure_resolution)
+	xlabel = "Average recent growth in personal income [%]"
+	ylabel = "Incumbent party's vote share [%]"
+	ax = Axis(fig[1, 1]; title="Forecasting the election from the economy", xlabel, ylabel)
+	for (ind, yr) in enumerate(hibbs.year)
+		text!(hibbs.growth[ind], hibbs.vote[ind]; text="$(yr)", fontsize=10)
+	end
+	x = LinRange(minimum(hibbs.growth), maximum(hibbs.growth), 100)
+	ax = Axis(fig[1, 2]; title="Data and linear fit", xlabel, ylabel)
+	scatter!(hibbs.growth, hibbs.vote)
+	lines!(x, coef(hibbs_lm)[1] .+ coef(hibbs_lm)[2] .* x; color=:darkred)
+	text!(2.0, 48; text="y = $(â) + $(b̂) x")
+	fig
+end
 
 # ╔═╡ 85766eab-6a2e-488f-a3a7-294465bd81c8
 trankplot(post7_1s, "b")
