@@ -13,7 +13,7 @@ The notebooks use Stan (the `cmdstan` executable) through [CmdStan.jl](https://g
 
 ## Status
 
-* `notebooks/ROS`: chapters 1–20 and appendix A, plus the health expenditure example.
+* `notebooks/ROS`: chapters 1–21 and appendix A, plus the health expenditure example.
 * `notebooks/ARM`: chapters 1–8, 12 and 13. Chapter 1 is a placeholder; chapters 6–8 ("Template" in their name) are still to be written.
 * `research` and `scripts`: copied unchanged from ROSStanPluto; some files use packages that are not in this project.
 
