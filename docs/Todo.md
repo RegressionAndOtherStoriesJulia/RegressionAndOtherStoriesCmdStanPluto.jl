@@ -37,7 +37,7 @@ Most differences come from three sources:
 - [ ] 10.01: interaction fit differs by less than one standard error; least squares gives a mom_iq slope of 0.97 [1.1].
 - [ ] 11.02: K-fold example (simulated): 16 points with Pareto k > 0.7 [14]; 10-fold elpd −152.5 [−155.4]; horseshoe better by 24 (5.6) [13].
 - [ ] 12.02: mesquite log model, difference 55 (24) [62 (28)]; the 10 folds are random.
-- [ ] 12.02: figure 12.11(c), the prior R² for the regularized horseshoe, piles up near 0; the book describes it as fairly flat. Not confirmed against the book's figure.
+- [x] 12.02: figure 12.11(c), the prior R² for the regularized horseshoe, piles up near 0 while the book's text calls it fairly flat. Checked against the book's figure: all six panels have the same shapes, so the notebook is right.
 - [ ] 13, 14: simulated examples (13.5 prior simulation, figure 14.1: 0.8 + 2.3x [1.3 + 3.6x]) differ from the book's draws.
 - [ ] 14.02: the 1968 NES subset has 847 respondents [876].
 - [ ] 14.02: number of binned residuals outside the bounds changes slightly from run to run [1].
@@ -45,7 +45,7 @@ Most differences come from three sources:
 - [ ] 16.01: Rosado sample size 172 [180]; the book rounds 2.34 to 2.4.
 - [ ] 18: the design simulation (section 18.6) adds twin and individual deviations to the book's tables, which otherwise make blocking trivially perfect. This is an addition, not the book's.
 - [ ] 19.01: interaction model 14.6 and −0.12 [11.61 and −0.09], within one standard error (about 9).
-- [ ] 19.02: figure 19.10 regression −1.62 [−1.5]; solved exactly from the table's proportions, so the source of the book's value is unclear.
+- [ ] 19.02: figure 19.10 regression −1.62 [−1.5]. This is the exact population regression with half the families treated; treating 40% or 60% gives −2.3 or −0.86, so no simple share gives −1.5. ROS-Examples has no code for this example, so the book's value probably comes from a finite simulation or rounding. Left as is.
 - [ ] 20.02: 13 treated propensity scores above all controls [12].
 - [ ] 20.02: matching with replacement is unstable. With posterior-mode propensity scores: 8.1 ± 2.2 (MLE scores give 10.8) [10.6]; with states: 9.3 ± 2.2 [6.7]; IPTW 8.1 [8.6]. Matched SD ratios differ a little because the matches differ.
 - [ ] 21.01: two-stage least squares standard errors 4.10 and 3.94 [4.04 and 3.89]; joint Stan model 8.1 (4.5) and 13.9 (3.8) [brms 8.0 (4.7) and 14.1 (4.0)].
