@@ -1,4 +1,4 @@
-# RegressionAndOtherStoriesCmdStanPluto
+# RegressionAndOtherStoriesCmdStanPluto.jl
 
 ## Purpose
 
@@ -11,23 +11,20 @@ These notebooks are intended to be used in conjunction with above books. Each no
 
 The notebooks use Stan (the `cmdstan` executable) through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl). Support functions and datasets come from RegressionAndOtherStoriesCmdStanPlutoSupport.jl. Where notebooks need additional packages, they use the same ones as StatisticalRethinking, e.g. Loo.jl, PSIS.jl, CausalInference.jl and StanARM.jl, together with their package extensions.
 
-## Status
-
-* `notebooks/ROS`: chapters 1–22 and appendix A, plus the health expenditure example, all checked against the book.
-* `notebooks/ARM`: chapters 1–8, 12 and 13. Chapter 1 is a placeholder; chapters 6–8 ("Template" in their name) are still to be written.
-* `research` and `scripts`: copied unchanged from ROSStanPluto; some files use packages that are not in this project.
-
-Notebook names start with the chapter number, with a leading zero so they sort in order. A chapter with more than one
-notebook numbers them by section, e.g. `02.01-Data and Measurement.jl` and `02.02-Health expenditure.jl`.
-
 ## Usage
 
-The notebooks need a CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`); see the CmdStan.jl README for details.
+The notebooks need:
 
-1. Place this project and RegressionAndOtherStoriesCmdStanPlutoSupport next to each other in `~/.julia/dev` (`Project.toml` finds the support package through `[sources]`) and install the dependencies:
+* Julia 1.11 or later.
+* A CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README for details.
+
+1. Clone this project and RegressionAndOtherStoriesCmdStanPlutoSupport.jl into `~/.julia/dev` and install the dependencies. `Project.toml` finds the support package next to this project (through `[sources]`), so use these folder names:
 
 ```
-$ cd ~/.julia/dev/RegressionAndOtherStoriesCmdStanPluto
+$ cd ~/.julia/dev
+$ git clone https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPlutoSupport.jl.git RegressionAndOtherStoriesCmdStanPlutoSupport
+$ git clone https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPluto.jl.git RegressionAndOtherStoriesCmdStanPluto
+$ cd RegressionAndOtherStoriesCmdStanPluto
 $ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 ```
 
@@ -43,7 +40,20 @@ julia> Pluto.run()
 
 3. A Pluto page opens in your browser. Select a notebook in the `open a file` entry box, e.g. type `./ROS/`.
 
-The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOtherStoriesCmdStanPluto"))`, so they run inside this project's environment instead of Pluto's built-in package manager.
+## Using Pluto's package management (or not!)
+
+The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOtherStoriesCmdStanPluto"))`, so they run inside this project's environment instead of Pluto's built-in package manager. This requires the project to be cloned in `~/.julia/dev` as shown above. Switching between notebooks is also much faster this way.
+
+## Notebooks
+
+* `notebooks/ROS`: chapters 1–22 and appendix A, plus the health expenditure example, all checked against the book.
+* `notebooks/ARM`: chapters 1–8, 12 and 13. Chapter 1 is a placeholder; chapters 6–8 ("Template" in their name) are still to be written.
+* `research` and `scripts`: copied unchanged from ROSStanPluto; some files use packages that are not in this project.
+
+Notebook names start with the chapter number, with a leading zero so they sort in order. A chapter with more than one
+notebook numbers them by section, e.g. `02.01-Data and Measurement.jl` and `02.02-Health expenditure.jl`.
+
+Any feedback is appreciated. Please open an issue if you have questions or suggestions.
 
 ## Testing
 
@@ -54,3 +64,9 @@ $ julia --project=. test/runtests.jl
 ```
 
 `ROS_NOTEBOOKS` (run only notebooks whose path contains this text), `ROS_NTASKS` (notebooks run at once, default 4) and `ROS_TIMEOUT` (seconds per notebook, default 1200) control the run. The test checks that every cell runs; it does not check plots or interactive behaviour. It runs the cells in the order they are saved in the file, not in Pluto's dependency order, so a cell must come after the cells it uses.
+
+## Acknowledgements
+
+Of course, without the books by Andrew Gelman, Jennifer Hill and Aki Vehtari, this project would not have been possible. The ROS datasets come from their [ROS-Examples](https://github.com/avehtari/ROS-Examples) repository.
+
+This project started as a copy of [ROSStanPluto.jl](https://github.com/RegressionAndOtherStoriesJulia/ROSStanPluto.jl), which uses StanSample.jl, and follows the structure of [StatisticalRethinkingCmdStanPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl).
