@@ -7,13 +7,13 @@ This project contains two sets of Pluto notebooks with Julia versions of selecte
 1. ["Regression and Other Stories" (`ROS`)](https://www.cambridge.org/highereducation/books/regression-and-other-stories/DD20DD6C9057118581076E54E40C372C#overview)
 2. ["Data Analysis Using Regression and Multilevel/Hierarchical Models" (`ARM`)](http://www.stat.columbia.edu/~gelman/arm/)
 
-These notebooks are intended to be used in conjunction with above books. Each notebook contains a chapter. It is not the intention to cover each example in all books, just to get the reader going.
+These notebooks are intended to be used in conjunction with above books. Each notebook covers a chapter, or part of one. The ROS notebooks follow the book's examples, figures and numbers closely; [`docs/Todo.md`](docs/Todo.md) lists where they differ from the book or leave something out.
 
 The notebooks use Stan (the `cmdstan` executable) through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl). Support functions and datasets come from RegressionAndOtherStoriesCmdStanPlutoSupport.jl. Where notebooks need additional packages, they use the same ones as StatisticalRethinking, e.g. Loo.jl, PSIS.jl, CausalInference.jl and StanARM.jl, together with their package extensions.
 
 ## Status
 
-* `notebooks/ROS`: chapters 1–22 and appendix A, plus the health expenditure example.
+* `notebooks/ROS`: chapters 1–22 and appendix A, plus the health expenditure example, all checked against the book.
 * `notebooks/ARM`: chapters 1–8, 12 and 13. Chapter 1 is a placeholder; chapters 6–8 ("Template" in their name) are still to be written.
 * `research` and `scripts`: copied unchanged from ROSStanPluto; some files use packages that are not in this project.
 
@@ -53,4 +53,4 @@ The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOth
 $ julia --project=. test/runtests.jl
 ```
 
-`ROS_NOTEBOOKS` (run only notebooks whose path contains this text), `ROS_NTASKS` (notebooks run at once, default 4) and `ROS_TIMEOUT` (seconds per notebook, default 1200) control the run. The test checks that every cell runs; it does not check plots or interactive behaviour.
+`ROS_NOTEBOOKS` (run only notebooks whose path contains this text), `ROS_NTASKS` (notebooks run at once, default 4) and `ROS_TIMEOUT` (seconds per notebook, default 1200) control the run. The test checks that every cell runs; it does not check plots or interactive behaviour. It runs the cells in the order they are saved in the file, not in Pluto's dependency order, so a cell must come after the cells it uses.
