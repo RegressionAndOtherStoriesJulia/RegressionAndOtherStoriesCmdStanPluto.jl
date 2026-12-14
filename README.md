@@ -18,15 +18,22 @@ The notebooks need:
 * Julia 1.11 or later.
 * A CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README for details.
 
-1. Clone this project and RegressionAndOtherStoriesCmdStanPlutoSupport.jl into `~/.julia/dev` and install the dependencies. `Project.toml` finds the support package next to this project (through `[sources]`), so use these folder names:
+1. Clone this project into `~/.julia/dev` and install the dependencies. The support package, RegressionAndOtherStoriesCmdStanPlutoSupport.jl (version 0.2 or later, with the datasets), is registered and is installed from the General registry:
 
 ```
 $ cd ~/.julia/dev
-$ git clone https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPlutoSupport.jl.git RegressionAndOtherStoriesCmdStanPlutoSupport
 $ git clone https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPluto.jl.git RegressionAndOtherStoriesCmdStanPluto
 $ cd RegressionAndOtherStoriesCmdStanPluto
 $ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 ```
+
+   To work on the support package itself, clone it next to this project and use that copy instead of the registered one:
+
+```
+$ julia --project=. -e 'using Pkg; Pkg.develop(path="../RegressionAndOtherStoriesCmdStanPlutoSupport")'
+```
+
+   `Pkg.free("RegressionAndOtherStoriesCmdStanPlutoSupport")` switches back to the registered version.
 
 2. Start a Pluto notebook server from an environment that includes `Pluto`:
 
