@@ -18,7 +18,7 @@ The notebooks need:
 * Julia 1.11 or later.
 * A CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README for details.
 
-1. Clone this project into `~/.julia/dev` and install the dependencies. The support package, RegressionAndOtherStoriesCmdStanPlutoSupport.jl (version 0.2 or later, with the datasets), is registered and is installed from the General registry:
+1. Clone this project into `~/.julia/dev` and install the dependencies. The support package, RegressionAndOtherStoriesCmdStanPlutoSupport.jl (version 0.3, which loads RegressionAndOtherStories.jl v2 with the datasets), is registered and is installed from the General registry:
 
 ```
 $ cd ~/.julia/dev
