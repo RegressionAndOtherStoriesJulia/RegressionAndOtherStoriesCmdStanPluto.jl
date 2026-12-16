@@ -72,6 +72,8 @@ $ julia --project=. test/runtests.jl
 
 `ROS_NOTEBOOKS` (run only notebooks whose path contains this text), `ROS_NTASKS` (notebooks run at once, default 4) and `ROS_TIMEOUT` (seconds per notebook, default 1200) control the run. The test checks that every cell runs; it does not check plots or interactive behaviour. It runs the cells in the order they are saved in the file, not in Pluto's dependency order, so a cell must come after the cells it uses.
 
+GitHub Actions runs the same test (`.github/workflows/CI.yml`) with CmdStan 2.40.0 on every push to `main`, on pull requests, weekly (to catch breakage from new versions of the registered packages) and when started by hand (Actions > CI > Run workflow).
+
 ## Acknowledgements
 
 Of course, without the books by Andrew Gelman, Jennifer Hill and Aki Vehtari, this project would not have been possible. The ROS datasets come from their [ROS-Examples](https://github.com/avehtari/ROS-Examples) repository.
