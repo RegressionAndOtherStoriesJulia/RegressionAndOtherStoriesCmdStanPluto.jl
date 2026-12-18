@@ -1,7 +1,8 @@
 name: CI
 
-# Runs every notebook top to bottom (test/runtests.jl) with CmdStan. The weekly
-# run catches breakage from new versions of the registered packages.
+# Runs every notebook top to bottom (test/runtests.jl) with CmdStan, split over 4
+# jobs that run in parallel. The weekly run catches breakage from new versions of
+# the registered packages.
 
 on:
   push:
@@ -23,14 +24,28 @@ env:
 
 jobs:
   notebooks:
-    name: Notebooks - Julia ${{ matrix.version }}
+    # Each group takes about 5 to 10 minutes on the runner; the groups are balanced
+    # on the notebooks' run times. Every notebook must be in exactly one group.
+    name: Notebooks ${{ matrix.group.name }}
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         version:
           - '1'
+        group:
+          - { name: 'ARM', notebooks: 'ARM/' }
+          - { name: 'ROS 01-10', notebooks: 'ROS/0,ROS/10' }
+          - { name: 'ROS 11-15', notebooks: 'ROS/11,ROS/12,ROS/13,ROS/14,ROS/15' }
+          - { name: 'ROS 16-22-A', notebooks: 'ROS/16,ROS/17,ROS/18,ROS/19,ROS/20,ROS/21,ROS/22,ROS/Appendix' }
+    env:
+      ROS_NOTEBOOKS: ${{ matrix.group.notebooks }}
+      ROS_NTASKS: "4"
+      JULIA_NUM_GC_THREADS: "1"
+      # test/runtests.jl writes one log per notebook under mktempdir()
+      # (not a hidden folder: upload-artifact skips those)
+      TMPDIR: ${{ github.workspace }}/nblogs
     steps:
       # The notebooks activate ~/.julia/dev/<project>: check it out and link it there.
       # The support package and RegressionAndOtherStories.jl come from the General registry.
@@ -44,7 +59,10 @@ jobs:
       - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.version }}
+      # One cache for the 4 jobs: they install the same project.
       - uses: julia-actions/cache@v3
+        with:
+          include-matrix: false
       - name: Cache CmdStan
         id: cmdstan-cache
         uses: actions/cache@v6
@@ -59,10 +77,16 @@ jobs:
           tar -xzpf cmdstan-$CMDSTAN_VERSION.tar.gz
           make -j4 -C $CMDSTAN build
       - name: Install the project's packages
-        run: julia --project=$HOME/.julia/dev/$PROJECT -e 'using Pkg; Pkg.instantiate()'
+        run: |
+          mkdir -p "$TMPDIR"
+          julia --project=$HOME/.julia/dev/$PROJECT -e 'using Pkg; Pkg.instantiate()'
       - name: Run the notebooks
         working-directory: ${{ env.PROJECT }}
-        env:
-          ROS_NTASKS: "2"
-          JULIA_NUM_GC_THREADS: "1"
         run: julia --project=$HOME/.julia/dev/$PROJECT test/runtests.jl
+      - name: Upload the notebook logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: notebook-logs-${{ matrix.group.name }}
+          path: ${{ env.TMPDIR }}/**/*.log
+          retention-days: 14

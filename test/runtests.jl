@@ -10,7 +10,8 @@ using Test
 # interactive (`@bind`) behaviour.
 #
 # Environment variables:
-#   ROS_NOTEBOOKS  only run notebooks whose path contains this text
+#   ROS_NOTEBOOKS  only run notebooks whose path contains this text; several texts can be
+#                  given, separated by commas (e.g. "ROS/11,ROS/12")
 #   ROS_NTASKS     number of notebooks run at once (default 4)
 #   ROS_TIMEOUT    seconds allowed per notebook (default 1200)
 
@@ -18,7 +19,7 @@ const PROJECT_DIR = dirname(@__DIR__)
 const NOTEBOOK_DIR = joinpath(PROJECT_DIR, "notebooks")
 const LOG_DIR = mktempdir()
 
-const FILTER = get(ENV, "ROS_NOTEBOOKS", "")
+const FILTERS = filter(!isempty, strip.(split(get(ENV, "ROS_NOTEBOOKS", ""), ",")))
 const NTASKS = parse(Int, get(ENV, "ROS_NTASKS", "4"))
 const TIMEOUT = parse(Int, get(ENV, "ROS_TIMEOUT", "1200"))
 
@@ -31,7 +32,8 @@ function find_notebooks(dir)
         occursin("### A Pluto.jl notebook ###", text) || continue
         # Skip notebooks that do not activate this project
         occursin("dev/RegressionAndOtherStoriesCmdStanPluto\"", text) || continue
-        occursin(FILTER, relpath(path, dir)) && push!(files, path)
+        rel = relpath(path, dir)
+        (isempty(FILTERS) || any(f -> occursin(f, rel), FILTERS)) && push!(files, path)
     end
     return sort(files)
 end
