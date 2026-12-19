@@ -1,4 +1,4 @@
-name: CI
+name: Notebooks
 
 # Runs every notebook top to bottom (test/runtests.jl) with CmdStan, split over 4
 # jobs that run in parallel. The weekly run catches breakage from new versions of

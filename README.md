@@ -1,6 +1,6 @@
 # RegressionAndOtherStoriesCmdStanPluto.jl
 
-[![CI](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPluto.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPluto.jl/actions/workflows/CI.yml)
+[![Notebooks](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPluto.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPluto.jl/actions/workflows/CI.yml)
 
 ## Purpose
 
@@ -74,7 +74,7 @@ $ julia --project=. test/runtests.jl
 
 `ROS_NOTEBOOKS` (run only notebooks whose path contains this text; several texts can be given, separated by commas, e.g. `ROS/11,ROS/12`), `ROS_NTASKS` (notebooks run at once, default 4) and `ROS_TIMEOUT` (seconds per notebook, default 1200) control the run. The test checks that every cell runs; it does not check plots or interactive behaviour. It runs the cells in the order they are saved in the file, not in Pluto's dependency order, so a cell must come after the cells it uses.
 
-GitHub Actions runs the same test (`.github/workflows/CI.yml`) with CmdStan 2.40.0 on every push to `main`, on pull requests, weekly (to catch breakage from new versions of the registered packages) and when started by hand (Actions > CI > Run workflow). The notebooks are split over 4 jobs that run in parallel (ARM, ROS chapters 1–10, 11–15 and 16–22 with appendix A); if a job fails, its notebook logs are attached to the run.
+GitHub Actions runs the same test (`.github/workflows/CI.yml`) with CmdStan 2.40.0 on every push to `main`, on pull requests, weekly (to catch breakage from new versions of the registered packages) and when started by hand (Actions > Notebooks > Run workflow). The notebooks are split over 4 jobs that run in parallel (ARM, ROS chapters 1–10, 11–15 and 16–22 with appendix A); if a job fails, its notebook logs are attached to the run.
 
 ## Acknowledgements
 
