@@ -11,7 +11,8 @@ using Test
 #
 # Environment variables:
 #   ROS_NOTEBOOKS  only run notebooks whose path contains this text; several texts can be
-#                  given, separated by commas (e.g. "ROS/11,ROS/12")
+#                  given, separated by commas (e.g. "ROS/11,ROS/12"); it is an error
+#                  if no notebook matches
 #   ROS_NTASKS     number of notebooks run at once (default 4)
 #   ROS_TIMEOUT    seconds allowed per notebook (default 1200)
 
@@ -59,6 +60,8 @@ function run_notebook(path)
 end
 
 notebooks = find_notebooks(NOTEBOOK_DIR)
+isempty(notebooks) &&
+    error("No notebooks to run: ROS_NOTEBOOKS = \"$(get(ENV, "ROS_NOTEBOOKS", ""))\" matches nothing in $NOTEBOOK_DIR.")
 println("Running $(length(notebooks)) notebooks, $NTASKS at a time (logs in $LOG_DIR).")
 
 results = asyncmap(run_notebook, notebooks; ntasks = NTASKS)

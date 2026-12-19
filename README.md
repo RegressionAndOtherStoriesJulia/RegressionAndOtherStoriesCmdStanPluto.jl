@@ -1,6 +1,6 @@
 # RegressionAndOtherStoriesCmdStanPluto.jl
 
-[![Notebooks](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPluto.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPluto.jl/actions/workflows/CI.yml)
+[![Notebooks](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPluto.jl/actions/workflows/Notebooks.yml/badge.svg)](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPluto.jl/actions/workflows/Notebooks.yml)
 
 ## Purpose
 
@@ -11,7 +11,7 @@ This project contains two sets of Pluto notebooks with Julia versions of selecte
 
 These notebooks are intended to be used in conjunction with above books. Each notebook covers a chapter, or part of one. The ROS notebooks follow the book's examples, figures and numbers closely; [`docs/Todo.md`](docs/Todo.md) lists where they differ from the book or leave something out.
 
-The notebooks use Stan (the `cmdstan` executable) through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl). Support functions and datasets come from RegressionAndOtherStoriesCmdStanPlutoSupport.jl. Where notebooks need additional packages, they use the same ones as StatisticalRethinking, e.g. Loo.jl, PSIS.jl, CausalInference.jl and StanARM.jl, together with their package extensions.
+The notebooks use Stan (the `cmdstan` executable) through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl). Support functions and datasets come from [RegressionAndOtherStoriesCmdStanPlutoSupport.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPlutoSupport.jl). Plots use (Cairo)Makie.jl; model comparison uses PSIS.jl; least squares and maximum likelihood fits use GLM.jl.
 
 ## Usage
 
@@ -20,7 +20,7 @@ The notebooks need:
 * Julia 1.11 or later.
 * A CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README for details.
 
-1. Clone this project into `~/.julia/dev` and install the dependencies. The support package, RegressionAndOtherStoriesCmdStanPlutoSupport.jl (version 0.3, which loads RegressionAndOtherStories.jl v2 with the datasets), is registered and is installed from the General registry:
+1. Clone this project into `~/.julia/dev` and install the dependencies. The support package, [RegressionAndOtherStoriesCmdStanPlutoSupport.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPlutoSupport.jl) (version 0.3, which loads RegressionAndOtherStories.jl v2 with the datasets), is registered and is installed from the General registry:
 
 ```
 $ cd ~/.julia/dev
@@ -28,14 +28,6 @@ $ git clone https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOther
 $ cd RegressionAndOtherStoriesCmdStanPluto
 $ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 ```
-
-   To work on the support package itself, clone it next to this project and use that copy instead of the registered one:
-
-```
-$ julia --project=. -e 'using Pkg; Pkg.develop(path="../RegressionAndOtherStoriesCmdStanPlutoSupport")'
-```
-
-   `Pkg.free("RegressionAndOtherStoriesCmdStanPlutoSupport")` switches back to the registered version.
 
 2. Start a Pluto notebook server from an environment that includes `Pluto`:
 
@@ -53,6 +45,17 @@ julia> Pluto.run()
 
 The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOtherStoriesCmdStanPluto"))`, so they run inside this project's environment instead of Pluto's built-in package manager. This requires the project to be cloned in `~/.julia/dev` as shown above. Switching between notebooks is also much faster this way.
 
+To work on the support package itself, clone it next to this project and use your clone instead of the registered version:
+
+```
+$ cd ~/.julia/dev
+$ git clone https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPlutoSupport.jl.git RegressionAndOtherStoriesCmdStanPlutoSupport
+$ cd RegressionAndOtherStoriesCmdStanPluto
+$ julia --project=. -e 'using Pkg; Pkg.develop(path = "../RegressionAndOtherStoriesCmdStanPlutoSupport")'
+```
+
+`Pkg.free("RegressionAndOtherStoriesCmdStanPlutoSupport")` goes back to the registered version.
+
 ## Notebooks
 
 * `notebooks/ROS`: chapters 1–22 and appendix A, plus the health expenditure example, all checked against the book.
@@ -66,15 +69,11 @@ Any feedback is appreciated. Please open an issue if you have questions or sugge
 
 ## Testing
 
-`test/runtests.jl` runs every notebook, each in its own Julia process:
+`test/runtests.jl` runs the notebooks and checks that every cell runs. How to use it, with examples of the `ROS_...` variables that select notebooks and control the run, is described in [Testing the notebooks](https://regressionandotherstoriesjulia.github.io/RegressionAndOtherStories.jl/dev/testing/) in the RegressionAndOtherStories.jl documentation.
 
-```
-$ julia --project=. test/runtests.jl
-```
+## License
 
-`ROS_NOTEBOOKS` (run only notebooks whose path contains this text; several texts can be given, separated by commas, e.g. `ROS/11,ROS/12`), `ROS_NTASKS` (notebooks run at once, default 4) and `ROS_TIMEOUT` (seconds per notebook, default 1200) control the run. The test checks that every cell runs; it does not check plots or interactive behaviour. It runs the cells in the order they are saved in the file, not in Pluto's dependency order, so a cell must come after the cells it uses.
-
-GitHub Actions runs the same test (`.github/workflows/CI.yml`) with CmdStan 2.40.0 on every push to `main`, on pull requests, weekly (to catch breakage from new versions of the registered packages) and when started by hand (Actions > Notebooks > Run workflow). The notebooks are split over 4 jobs that run in parallel (ARM, ROS chapters 1–10, 11–15 and 16–22 with appendix A); if a job fails, its notebook logs are attached to the run.
+The code in this project is released under the [MIT License](LICENSE.md). The datasets come with RegressionAndOtherStories.jl and remain under the terms of their original sources.
 
 ## Acknowledgements
 

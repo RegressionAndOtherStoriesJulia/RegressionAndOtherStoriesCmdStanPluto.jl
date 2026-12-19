@@ -1,21 +1,17 @@
 name: Notebooks
 
 # Runs every notebook top to bottom (test/runtests.jl) with CmdStan, split over 4
-# jobs that run in parallel. The weekly run catches breakage from new versions of
-# the registered packages.
+# jobs that run in parallel, weekly and on demand. The weekly run catches breakage
+# from new versions of the registered packages.
 
 on:
-  push:
-    branches:
-      - main
-  pull_request:
   workflow_dispatch:
   schedule:
     - cron: '0 4 * * 0'   # Sundays 04:00 UTC
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ startsWith(github.ref, 'refs/pull/') }}
+  cancel-in-progress: true
 
 env:
   PROJECT: RegressionAndOtherStoriesCmdStanPluto
