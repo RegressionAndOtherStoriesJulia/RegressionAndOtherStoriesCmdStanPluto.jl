@@ -52,6 +52,9 @@ jobs:
         run: |
           mkdir -p ~/.julia/dev
           ln -s "$GITHUB_WORKSPACE/$PROJECT" ~/.julia/dev/$PROJECT
+      # Before the first use of Julia: without TMPDIR the cache step can't update the registry
+      - name: Create the log folder
+        run: mkdir -p "$TMPDIR"
       - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.version }}
@@ -74,7 +77,6 @@ jobs:
           make -j4 -C $CMDSTAN build
       - name: Install the project's packages
         run: |
-          mkdir -p "$TMPDIR"
           julia --project=$HOME/.julia/dev/$PROJECT -e 'using Pkg; Pkg.instantiate()'
       - name: Run the notebooks
         working-directory: ${{ env.PROJECT }}
