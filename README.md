@@ -58,7 +58,7 @@ $ julia --project=. -e 'using Pkg; Pkg.develop(path = "../RegressionAndOtherStor
 ## Notebooks
 
 * `notebooks/ROS`: chapters 1–22 and appendix A, plus the health expenditure example, all checked against the book.
-* `research` and `scripts`: copied unchanged from ROSStanPluto; some files use packages that are not in this project.
+* `research` and `scripts`: copied from ROSStanPluto, with the notebooks resaved in Pluto 1.1.2 format; some files use packages that are not in this project.
 
 Notebook names start with the chapter number, with a leading zero so they sort in order. A chapter with more than one
 notebook numbers them by section, e.g. `02.01-Data and Measurement.jl` and `02.02-Health expenditure.jl`.

@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.19.36
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -46,6 +46,9 @@ md"###### A typical set of Julia packages to include in notebooks."
 
 # ╔═╡ 9ead40d7-e641-4c93-bacd-bfe164b77417
 md" #### 4.1 Sampling distributions and generative models."
+
+# ╔═╡ 33d9c942-cc08-41fc-b18e-d77c9c6ec114
+md" The densities below are posterior distributions from the Stan fit. With this much data and weak priors they are close to the sampling distributions of the estimates."
 
 # ╔═╡ 072d2912-363e-4d66-9f6f-241518b0349e
 begin
@@ -165,6 +168,16 @@ let
 	f
 end
 
+# ╔═╡ f85fc791-08c1-4ecf-bbf3-c531d3de704f
+md" Coverage of the intervals in many more simulations."
+
+# ╔═╡ f46787a7-6751-45a3-8bc4-14cf3cefdd3c
+let
+	μ, σ = 6, 4
+	est = rand(Xoshiro(3), Normal(μ, σ), 100_000)
+	(coverage_50 = mean(abs.(est .- μ) .< 0.67σ), coverage_95 = mean(abs.(est .- μ) .< 2σ))
+end
+
 # ╔═╡ 0890feea-2432-4472-b36e-54a36b2c02f9
 let
 	n = 1000
@@ -174,59 +187,6 @@ let
 	se = sqrt(est * (1 - est)/n)
 	
 	(estimate = est, se = se, int_95 = est .+ quantile.(Normal(0, 1), [0.025, 0.975]) * se)
-end
-
-# ╔═╡ 3d2b0416-8510-463d-9ed0-a598085d9918
-let
-	y = [35, 34, 38, 35, 37]
-	n = length(y)
-	est = mean(y)
-	se = std(y)/sqrt(n)
-	int_50 = est .+ quantile.(TDist(n-1), [0.25, 0.75]) * se
-	int_95 =  est .+ quantile.(TDist(n-1), [0.025, 0.975]) * se
-	
-	(estimate = est, se = se, int_50 = int_50, int_95 = int_95)
-end
-
-# ╔═╡ 4be6f3e8-1391-4f3a-9b13-0f8537b92a34
-df_poll = CSV.read(ros_datadir("Death", "polls.csv"), DataFrame)
-
-# ╔═╡ 886c48b5-c6ee-4a2e-b156-ba33217cc39d
-begin
-	f = Figure(; size=default_figure_resolution)
-	ax = Axis(f[1, 1]; title="Death penalty opinions", xlabel="Year", ylabel="Percentage support for the death penalty")
-	scatter!(df_poll.year, df_poll.support .* 100)
-	err_lims = [100(sqrt(df_poll.support[i]*(1-df_poll.support[i])/1000)) for i in 1:nrow(df_poll)]
-	errorbars!(df_poll.year, df_poll.support .* 100, err_lims, color = :red)
-	f
-end
-
-# ╔═╡ 769e98f4-f771-4084-9805-c93eaf95f934
-md" ### 4.3 Bias and unmodeled uncertainty."
-
-# ╔═╡ b810964a-deb9-41fd-963e-7e6b21005417
-md" ### 4.4 Statistical significance, hypothesis testing, and statistical errors."
-
-# ╔═╡ a6d4b0bd-acf2-45af-90c9-36c330439179
-md" ### 4.5 Problems with the concept of statistical significance."
-
-# ╔═╡ e96d3afa-6a33-49a4-bd11-8d4a248d4fe5
-md" ### 4.6 Example of hypothesis testing: 55,000 residents need your help!"
-
-# ╔═╡ 6f35948d-963c-43ce-85d2-9450b4416093
-md" ### 4.7 Moving beyond hypothesis testing."
-
-# ╔═╡ 33d9c942-cc08-41fc-b18e-d77c9c6ec114
-md" The densities below are posterior distributions from the Stan fit. With this much data and weak priors they are close to the sampling distributions of the estimates."
-
-# ╔═╡ f85fc791-08c1-4ecf-bbf3-c531d3de704f
-md" Coverage of the intervals in many more simulations."
-
-# ╔═╡ f46787a7-6751-45a3-8bc4-14cf3cefdd3c
-let
-	μ, σ = 6, 4
-	est = rand(Xoshiro(3), Normal(μ, σ), 100_000)
-	(coverage_50 = mean(abs.(est .- μ) .< 0.67σ), coverage_95 = mean(abs.(est .- μ) .< 2σ))
 end
 
 # ╔═╡ fe3c47c3-769e-4fa2-a62f-422b5132eb95
@@ -250,6 +210,18 @@ let
 	(gap = 0.57 - 0.45, se = sqrt(se_men^2 + se_women^2))
 end
 
+# ╔═╡ 3d2b0416-8510-463d-9ed0-a598085d9918
+let
+	y = [35, 34, 38, 35, 37]
+	n = length(y)
+	est = mean(y)
+	se = std(y)/sqrt(n)
+	int_50 = est .+ quantile.(TDist(n-1), [0.25, 0.75]) * se
+	int_95 =  est .+ quantile.(TDist(n-1), [0.025, 0.975]) * se
+	
+	(estimate = est, se = se, int_50 = int_50, int_95 = int_95)
+end
+
 # ╔═╡ 2e440da2-da93-4d65-b88c-b6a0fcefe120
 md" #### Discrete data: number of dogs per adult, and in a city of 1 million adults."
 
@@ -261,6 +233,19 @@ let
 	se = std(y) / sqrt(n)
 	int_95 = est .+ quantile.(TDist(n - 1), [0.025, 0.975]) * se
 	(estimate = est, se = se, int_95 = int_95, dogs_in_city = 1_000_000 .* int_95)
+end
+
+# ╔═╡ 4be6f3e8-1391-4f3a-9b13-0f8537b92a34
+df_poll = CSV.read(ros_datadir("Death", "polls.csv"), DataFrame)
+
+# ╔═╡ 886c48b5-c6ee-4a2e-b156-ba33217cc39d
+begin
+	f = Figure(; size=default_figure_resolution)
+	ax = Axis(f[1, 1]; title="Death penalty opinions", xlabel="Year", ylabel="Percentage support for the death penalty")
+	scatter!(df_poll.year, df_poll.support .* 100)
+	err_lims = [100(sqrt(df_poll.support[i]*(1-df_poll.support[i])/1000)) for i in 1:nrow(df_poll)]
+	errorbars!(df_poll.year, df_poll.support .* 100, err_lims, color = :red)
+	f
 end
 
 # ╔═╡ f454f920-f435-49ff-9995-cdcd61ad0f33
@@ -284,11 +269,17 @@ let
 		interval_95 = weighted_avg .+ [-2, 2] .* se_weighted_avg)
 end
 
+# ╔═╡ 769e98f4-f771-4084-9805-c93eaf95f934
+md" ### 4.3 Bias and unmodeled uncertainty."
+
 # ╔═╡ ae4f67a8-dddb-4d40-9936-ac2501202182
 md" Standard error of a proportion near 0.5 in a survey of 600 and of 60,000 people. The second is precise only about sampling error; other errors, such as nonresponse, are much larger."
 
 # ╔═╡ f208e7fe-2552-43b7-a78c-39cd809862e0
 (se_600 = 0.5 / sqrt(600), se_60000 = 0.5 / sqrt(60_000))
+
+# ╔═╡ b810964a-deb9-41fd-963e-7e6b21005417
+md" ### 4.4 Statistical significance, hypothesis testing, and statistical errors."
 
 # ╔═╡ d3aed84b-c9f3-4464-830b-de1aa2d19b59
 md" #### 8 heads in 20 coin tosses: less than 2 standard errors from 50%."
@@ -312,8 +303,14 @@ let
 		p_value = 2 * (1 - cdf(TDist(df), abs(θ̂) / se)))
 end
 
+# ╔═╡ a6d4b0bd-acf2-45af-90c9-36c330439179
+md" ### 4.5 Problems with the concept of statistical significance."
+
 # ╔═╡ 699f35b5-9304-4ac4-93fa-e2de88063b79
 md" This section is a discussion; it has no computations."
+
+# ╔═╡ e96d3afa-6a33-49a4-bd11-8d4a248d4fe5
+md" ### 4.6 Example of hypothesis testing: 55,000 residents need your help!"
 
 # ╔═╡ 4a9d4b76-7ce3-48f8-9431-fba5b1b3284c
 md" #### Vote tallies after 600, 1200, 2444, 3444, 4444 and 5553 votes (figure 4.4 shows a subset)."
@@ -390,6 +387,9 @@ let
 		above_0_9 = mean(pvalue .> 0.9), chisq_all = chisq_all, df = df_all,
 		sd = sqrt(2 * df_all))
 end
+
+# ╔═╡ 6f35948d-963c-43ce-85d2-9450b4416093
+md" ### 4.7 Moving beyond hypothesis testing."
 
 # ╔═╡ 1ba89735-8a9a-4be8-a336-fcf1a9a9f8ea
 md" This section is a discussion; it has no computations."

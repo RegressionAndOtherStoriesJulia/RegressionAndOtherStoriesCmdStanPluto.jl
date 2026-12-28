@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.19.36
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -49,6 +49,32 @@ md"### 7.1 Example: Predicting presidential vote from the economy."
 
 # ╔═╡ eb645d53-9b17-4361-8d21-8d177c0f3393
 hibbs = CSV.read(ros_datadir("ElectionsEconomy", "hibbs.csv"), DataFrame)
+
+# ╔═╡ fc4839e2-0903-4b14-b3ed-6f196fc962a6
+md" ###### Figure 7.1: elections ordered by income growth, with the incumbent party's vote share."
+
+# ╔═╡ 1c08a099-b5dd-4ae7-a66e-70daba54470d
+let
+	h = sort(hibbs, :growth)
+	n = nrow(h)
+	labels = ["$(r.inc_party_candidate) vs. $(r.other_candidate) ($(r.year))" for r in eachrow(h)]
+	f = Figure(; size=(900, 650))
+	ax = Axis(f[1, 1]; title="Forecasting elections from the economy",
+		xlabel="Incumbent party's share of the two-party vote",
+		yticks=(1:n, labels), xtickformat=xs -> ["$(Int(x))%" for x in xs])
+	xlims!(ax, 43, 63)
+	vlines!(ax, 50; color=:lightgrey)
+	scatter!(h.vote, 1:n; color=:black)
+	bands = [(-Inf, 0, "negative"), (0, 1, "0% to 1%"), (1, 2, "1% to 2%"),
+		(2, 3, "2% to 3%"), (3, 4, "3% to 4%"), (4, Inf, "more than 4%")]
+	for (lo, hi, name) in bands
+		rows = findall(g -> lo <= g < hi, h.growth)
+		isempty(rows) && continue
+		hlines!(ax, maximum(rows) + 0.5; color=:grey, linestyle=:dash)
+		text!(ax, 43.2, maximum(rows) + 0.45; text=name, align=(:left, :top), fontsize=11, color=:grey30)
+	end
+	f
+end
 
 # ╔═╡ 2c099d92-5e66-42ae-a00e-e80b3ad540b2
 hibbs_lm = lm(@formula(vote ~ growth), hibbs)
@@ -161,6 +187,12 @@ forecast_2016 = let
 	(prediction = round(prediction; digits=1), sigma = round(σ̂; digits=1),
 		prob_Clinton_wins = round(1 - cdf(Normal(prediction, σ̂), 50); digits=2))
 end
+
+# ╔═╡ 1d9ab437-8f1c-4ff9-97eb-2502dc229180
+md" ###### Prediction for 2008, with economic growth of about 0.1%:"
+
+# ╔═╡ 403e3f4e-55cf-4d66-aef2-841a16f8e525
+round(summary_value(ms7_1s, :a, :median) + summary_value(ms7_1s, :b, :median) * 0.1; digits=1)
 
 # ╔═╡ cae9dea3-010e-48f9-b45f-1230b4456031
 let
@@ -388,38 +420,6 @@ let
 	text!(0.43, 4.4; text="y = $(round(â, digits=1)) + $(round(b̂, digits=1)) * x", fontsize=15)
 	f
 end
-
-# ╔═╡ fc4839e2-0903-4b14-b3ed-6f196fc962a6
-md" ###### Figure 7.1: elections ordered by income growth, with the incumbent party's vote share."
-
-# ╔═╡ 1c08a099-b5dd-4ae7-a66e-70daba54470d
-let
-	h = sort(hibbs, :growth)
-	n = nrow(h)
-	labels = ["$(r.inc_party_candidate) vs. $(r.other_candidate) ($(r.year))" for r in eachrow(h)]
-	f = Figure(; size=(900, 650))
-	ax = Axis(f[1, 1]; title="Forecasting elections from the economy",
-		xlabel="Incumbent party's share of the two-party vote",
-		yticks=(1:n, labels), xtickformat=xs -> ["$(Int(x))%" for x in xs])
-	xlims!(ax, 43, 63)
-	vlines!(ax, 50; color=:lightgrey)
-	scatter!(h.vote, 1:n; color=:black)
-	bands = [(-Inf, 0, "negative"), (0, 1, "0% to 1%"), (1, 2, "1% to 2%"),
-		(2, 3, "2% to 3%"), (3, 4, "3% to 4%"), (4, Inf, "more than 4%")]
-	for (lo, hi, name) in bands
-		rows = findall(g -> lo <= g < hi, h.growth)
-		isempty(rows) && continue
-		hlines!(ax, maximum(rows) + 0.5; color=:grey, linestyle=:dash)
-		text!(ax, 43.2, maximum(rows) + 0.45; text=name, align=(:left, :top), fontsize=11, color=:grey30)
-	end
-	f
-end
-
-# ╔═╡ 1d9ab437-8f1c-4ff9-97eb-2502dc229180
-md" ###### Prediction for 2008, with economic growth of about 0.1%:"
-
-# ╔═╡ 403e3f4e-55cf-4d66-aef2-841a16f8e525
-round(summary_value(ms7_1s, :a, :median) + summary_value(ms7_1s, :b, :median) * 0.1; digits=1)
 
 # ╔═╡ Cell order:
 # ╟─f39782c5-a0d0-4546-9e0d-bd0ff6eeaa95
