@@ -4,12 +4,11 @@
 
 ## Purpose
 
-This project contains two sets of Pluto notebooks with Julia versions of selected examples explained in the books:
+This project contains Pluto notebooks with Julia versions of the examples in ["Regression and Other Stories" (`ROS`)](https://www.cambridge.org/highereducation/books/regression-and-other-stories/DD20DD6C9057118581076E54E40C372C#overview).
 
-1. ["Regression and Other Stories" (`ROS`)](https://www.cambridge.org/highereducation/books/regression-and-other-stories/DD20DD6C9057118581076E54E40C372C#overview)
-2. ["Data Analysis Using Regression and Multilevel/Hierarchical Models" (`ARM`)](http://www.stat.columbia.edu/~gelman/arm/)
+These notebooks are intended to be used in conjunction with the book. Each notebook covers a chapter, or part of one. They follow the book's examples, figures and numbers closely; [`docs/Todo.md`](docs/Todo.md) lists where they differ from the book or leave something out.
 
-These notebooks are intended to be used in conjunction with above books. Each notebook covers a chapter, or part of one. The ROS notebooks follow the book's examples, figures and numbers closely; [`docs/Todo.md`](docs/Todo.md) lists where they differ from the book or leave something out.
+The notebooks for Gelman and Hill's ["Data Analysis Using Regression and Multilevel/Hierarchical Models" (`ARM`)](http://www.stat.columbia.edu/~gelman/arm/), which used to be here too, are now in [ARMCmdStanPluto.jl](https://github.com/ARMModelingJulia/ARMCmdStanPluto.jl).
 
 The notebooks use Stan (the `cmdstan` executable) through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl). Support functions and datasets come from [RegressionAndOtherStoriesCmdStanPlutoSupport.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPlutoSupport.jl). Plots use (Cairo)Makie.jl; model comparison uses PSIS.jl; least squares and maximum likelihood fits use GLM.jl.
 
@@ -59,7 +58,6 @@ $ julia --project=. -e 'using Pkg; Pkg.develop(path = "../RegressionAndOtherStor
 ## Notebooks
 
 * `notebooks/ROS`: chapters 1–22 and appendix A, plus the health expenditure example, all checked against the book.
-* `notebooks/ARM`: chapters 1–8, 12 and 13. Chapter 1 is a placeholder; chapters 6–8 ("Template" in their name) are still to be written.
 * `research` and `scripts`: copied unchanged from ROSStanPluto; some files use packages that are not in this project.
 
 Notebook names start with the chapter number, with a leading zero so they sort in order. A chapter with more than one
@@ -77,6 +75,6 @@ The code in this project is released under the [MIT License](LICENSE.md). The da
 
 ## Acknowledgements
 
-Of course, without the books by Andrew Gelman, Jennifer Hill and Aki Vehtari, this project would not have been possible. The ROS datasets come from their [ROS-Examples](https://github.com/avehtari/ROS-Examples) repository.
+Of course, without the book by Andrew Gelman, Jennifer Hill and Aki Vehtari, this project would not have been possible. The ROS datasets come from their [ROS-Examples](https://github.com/avehtari/ROS-Examples) repository.
 
 This project started as a copy of [ROSStanPluto.jl](https://github.com/RegressionAndOtherStoriesJulia/ROSStanPluto.jl), which uses StanSample.jl, and follows the structure of [StatisticalRethinkingCmdStanPluto.jl](https://github.com/StatisticalRethinkingJulia/StatisticalRethinkingCmdStanPluto.jl).
