@@ -1,6 +1,6 @@
 name: Notebooks
 
-# Runs every notebook top to bottom (test/runtests.jl) with CmdStan, split over 4
+# Runs every notebook top to bottom (test/runtests.jl) with CmdStan, split over 3
 # jobs that run in parallel, weekly and on demand. The weekly run catches breakage
 # from new versions of the registered packages.
 
@@ -31,7 +31,6 @@ jobs:
         version:
           - '1'
         group:
-          - { name: 'ARM', notebooks: 'ARM/' }
           - { name: 'ROS 01-10', notebooks: 'ROS/0,ROS/10' }
           - { name: 'ROS 11-15', notebooks: 'ROS/11,ROS/12,ROS/13,ROS/14,ROS/15' }
           - { name: 'ROS 16-22-A', notebooks: 'ROS/16,ROS/17,ROS/18,ROS/19,ROS/20,ROS/21,ROS/22,ROS/Appendix' }
@@ -58,7 +57,7 @@ jobs:
       - uses: julia-actions/setup-julia@v3
         with:
           version: ${{ matrix.version }}
-      # One cache for the 4 jobs: they install the same project.
+      # One cache for the 3 jobs: they install the same project.
       - uses: julia-actions/cache@v3
         with:
           include-matrix: false

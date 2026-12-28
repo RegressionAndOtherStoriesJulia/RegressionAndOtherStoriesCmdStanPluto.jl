@@ -69,9 +69,6 @@ md"### 1.2 Why learn regression?"
 # ╔═╡ d830f41c-0fb6-4bff-9fe0-0bd51f444779
 hibbs = CSV.read(ros_datadir("ElectionsEconomy", "hibbs.csv"), DataFrame)
 
-# ╔═╡ 23d26498-9ef8-4698-b4fc-d7a586b118fb
-arm_datadir()
-
 # ╔═╡ 1a468606-361d-4f22-8c06-107ef789401d
 ros_datadir()
 
@@ -695,7 +692,6 @@ stan_variables(fit1_5s)
 # ╟─47a6a5f3-0a54-46fe-a581-7414c0d9294a
 # ╟─0391fc17-09b7-47d7-b799-6dc6de13e82b
 # ╠═d830f41c-0fb6-4bff-9fe0-0bd51f444779
-# ╠═23d26498-9ef8-4698-b4fc-d7a586b118fb
 # ╠═1a468606-361d-4f22-8c06-107ef789401d
 # ╠═35bee056-5cd8-48ee-b9c0-74a8b53229bd
 # ╠═3c4672aa-d17e-4681-9863-9ee026fefee6
