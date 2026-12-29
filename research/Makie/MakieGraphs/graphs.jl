@@ -1,8 +1,11 @@
 ### A Pluto.jl notebook ###
-# v0.18.0
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
+
+# ╔═╡ 9dcfa748-86f6-11ec-06c2-471c584f718e
+using Pkg, DrWatson
 
 # ╔═╡ 5fef5eec-4198-4147-a3ce-8ea1e915c133
 begin
@@ -11,9 +14,6 @@ begin
 	using GLMakie
 	using Makie
 end
-
-# ╔═╡ 9dcfa748-86f6-11ec-06c2-471c584f718e
-using Pkg, DrWatson
 
 # ╔═╡ 19cfaf4d-3137-4a06-a528-3c9b4ad4e264
 begin

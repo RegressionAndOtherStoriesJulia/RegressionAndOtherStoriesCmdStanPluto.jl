@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v1.1.0
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -376,9 +376,6 @@ let
 	current_figure()
 end
 
-# ╔═╡ 6b5e6ea1-a66f-4c4b-b220-ebc05f96ea5e
-md" ### 2.4 Data and adjustment."
-
 # ╔═╡ 03c99851-14fb-4a2e-8277-e29a6ec84014
 md" #### Concentration of names (figure 2.9)."
 
@@ -448,6 +445,9 @@ end
 
 # ╔═╡ 58ee119b-786d-4d60-9dbb-aca80ca8c4ef
 md" Figure 2.5 (redistricting) is not included: ROS-Examples has the plot, but not its data."
+
+# ╔═╡ 6b5e6ea1-a66f-4c4b-b220-ebc05f96ea5e
+md" ### 2.4 Data and adjustment."
 
 # ╔═╡ 3edd379f-ffe8-4b85-a5ff-55e9634fb00a
 md" #### Age adjustment of death rates (figures 2.11 and 2.12)."

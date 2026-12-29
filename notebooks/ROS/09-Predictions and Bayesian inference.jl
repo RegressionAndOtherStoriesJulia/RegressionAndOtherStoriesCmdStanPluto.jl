@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.19.36
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -45,52 +45,6 @@ hibbs = CSV.read(ros_datadir("ElectionsEconomy", "hibbs.csv"), DataFrame)
 
 # ╔═╡ df81dc1f-2526-4682-b01f-057909b13804
 hibbs_lm = lm(@formula(vote ~ growth), hibbs)
-
-# ╔═╡ ae84cab6-c439-49b2-9028-9c2fed142833
-md" ### 9.2 Prediction and uncertainty."
-
-# ╔═╡ 391692d1-03ce-498b-83d6-66bb8f56bdac
-md" ### 9.3 Prior information and Bayesian synthesis."
-
-# ╔═╡ 32d7fdff-2e2e-485d-bab5-09d2358a446e
-md"##### Prior based on a previously-fitted model using economic and political condition."
-
-# ╔═╡ 62ee06b2-6ef9-4fb7-b194-f701250465ee
-begin
-	theta_hat_prior = 0.524
-	se_prior = 0.041
-end;
-
-# ╔═╡ e8419e76-e251-429d-8e1f-9784dffcb78a
-md"##### Survey of 400 people, of whom 190 say they will vote for the Democratic candidate."
-
-# ╔═╡ 0acb8885-4178-4679-bf06-8fb6ff60e161
-begin
-	n = 400
-	y = 190
-end;
-
-# ╔═╡ d8b54dc0-d091-467b-8025-2981c6342dad
-md"##### Data estimate."
-
-# ╔═╡ 6c6d2896-daef-4984-b028-04100643b9f9
-theta_hat_data = y/n
-
-# ╔═╡ 0d97580b-924d-4638-b228-0a7c4b67549f
-se_data = √((y/n)*(1-y/n)/n)
-
-# ╔═╡ a6797e8d-5d39-4bf6-981b-ed070cc28586
-md"##### Bayes estimate."
-
-# ╔═╡ aa58187a-739e-4b03-8ebe-19faef7473a1
-theta_hat_bayes = (theta_hat_prior/se_prior^2 +
-	theta_hat_data/se_data^2) /(1/se_prior^2 + 1/se_data^2)
-
-# ╔═╡ 0a9b23e6-4022-433b-955c-7c84bd020bf1
-se_bayes = sqrt(1/(1/se_prior^2 + 1/se_data^2))
-
-# ╔═╡ c9572931-3dda-403d-8a67-355c352927d8
-md" ### 9.4 Example of Bayesian inference: beauty and sex ratio."
 
 # ╔═╡ 191d058b-1c2e-442e-937f-dbfcf6c03bc9
 md" ###### One Stan model serves the whole chapter. Its priors are passed in as data; by default they are rstanarm's weakly informative priors. As in rstanarm, the prior for the intercept applies to the value of the line at the mean of x."
@@ -190,6 +144,9 @@ let
 	z = post_hibbs.a ./ post_hibbs.b
 	(median = median(z), mad_sd = mad(z))
 end
+
+# ╔═╡ ae84cab6-c439-49b2-9028-9c2fed142833
+md" ### 9.2 Prediction and uncertainty."
 
 # ╔═╡ 3ff2c102-c704-43db-ac2f-e537a8520de6
 md" ###### Three predictions for economic growth of 2%: the point prediction, the linear predictor with uncertainty, and the predictive distribution for a new election."
@@ -294,6 +251,46 @@ let
 	(sigma_linpred = σ̂ * sqrt(k), sigma_prediction = σ̂ * sqrt(1 + k))
 end
 
+# ╔═╡ 391692d1-03ce-498b-83d6-66bb8f56bdac
+md" ### 9.3 Prior information and Bayesian synthesis."
+
+# ╔═╡ 32d7fdff-2e2e-485d-bab5-09d2358a446e
+md"##### Prior based on a previously-fitted model using economic and political condition."
+
+# ╔═╡ 62ee06b2-6ef9-4fb7-b194-f701250465ee
+begin
+	theta_hat_prior = 0.524
+	se_prior = 0.041
+end;
+
+# ╔═╡ e8419e76-e251-429d-8e1f-9784dffcb78a
+md"##### Survey of 400 people, of whom 190 say they will vote for the Democratic candidate."
+
+# ╔═╡ 0acb8885-4178-4679-bf06-8fb6ff60e161
+begin
+	n = 400
+	y = 190
+end;
+
+# ╔═╡ d8b54dc0-d091-467b-8025-2981c6342dad
+md"##### Data estimate."
+
+# ╔═╡ 6c6d2896-daef-4984-b028-04100643b9f9
+theta_hat_data = y/n
+
+# ╔═╡ 0d97580b-924d-4638-b228-0a7c4b67549f
+se_data = √((y/n)*(1-y/n)/n)
+
+# ╔═╡ a6797e8d-5d39-4bf6-981b-ed070cc28586
+md"##### Bayes estimate."
+
+# ╔═╡ aa58187a-739e-4b03-8ebe-19faef7473a1
+theta_hat_bayes = (theta_hat_prior/se_prior^2 +
+	theta_hat_data/se_data^2) /(1/se_prior^2 + 1/se_data^2)
+
+# ╔═╡ 0a9b23e6-4022-433b-955c-7c84bd020bf1
+se_bayes = sqrt(1/(1/se_prior^2 + 1/se_data^2))
+
 # ╔═╡ 63c3b49e-93f1-4a78-bace-e1931d50191a
 bayes_combine(θ_prior, se_prior, θ_data, se_data) = (
 	theta_bayes = (θ_prior / se_prior^2 + θ_data / se_data^2) / (1 / se_prior^2 + 1 / se_data^2),
@@ -323,6 +320,9 @@ md" ###### With much more uncertain data (se_data = 0.075), the Bayes estimate m
 
 # ╔═╡ 9a04f3b8-6a59-48b4-be63-65092e0422aa
 bayes_combine(theta_hat_prior, se_prior, theta_hat_data, 0.075)
+
+# ╔═╡ c9572931-3dda-403d-8a67-355c352927d8
+md" ### 9.4 Example of Bayesian inference: beauty and sex ratio."
 
 # ╔═╡ aed0bcee-ca21-4365-8793-821c3276ad6a
 md" ###### On the percentage scale: prior 0 (se 0.25), data 8 (se 3)."

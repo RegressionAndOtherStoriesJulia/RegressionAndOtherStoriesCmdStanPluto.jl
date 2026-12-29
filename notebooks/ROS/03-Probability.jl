@@ -1,5 +1,5 @@
 ### A Pluto.jl notebook ###
-# v0.19.36
+# v1.1.2
 
 using Markdown
 using InteractiveUtils
@@ -58,6 +58,24 @@ Weights(pop.population)/sum(pop.population)
 # ╔═╡ 2696411e-44fe-4fd9-8235-60c90ff61abf
 describe(pop)
 
+# ╔═╡ 8bcb20ff-c03f-40ba-ad74-c60245aedb9d
+md" #### Average income of teachers: weights from the teachers, not from the whole population."
+
+# ╔═╡ c1a728b2-e7c9-4dda-8b07-34cef7d024be
+(all_teachers = 0.79 * 45865 + 0.21 * 49207,
+	population_weights = 0.51 * 45865 + 0.49 * 49207)
+
+# ╔═╡ 2538e403-8da5-4fe9-93fa-27352248171e
+md" ### 3.2 - Vectors and matrices"
+
+# ╔═╡ edcce7cf-b791-44cb-b7b3-faa1ff303897
+let
+	x = [-1, 0, 3]
+	X = [ones(3) x]
+	β̂ = [46.3, 3.0]
+	(X = X, ŷ = X * β̂)
+end
+
 # ╔═╡ e4257130-e617-4c66-81a9-55f7c2d7e721
 md" ### 3.3 - Graphing a line"
 
@@ -95,6 +113,26 @@ let
 	f
 end
 
+# ╔═╡ ddb7cba4-3f09-40eb-89df-e902dc1b8245
+md" #### Figure 3.2: lines with positive and negative slopes."
+
+# ╔═╡ 3635d121-e24e-4152-976f-97afab90345a
+let
+	a, b = 1, 0.5
+	f = Figure(; size=(1000, 400))
+	for (j, s) in enumerate((b, -b))
+		ax = Axis(f[1, j]; title = s > 0 ? "y = a + bx (with b > 0)" : "y = a + bx (with b < 0)",
+			xlabel="x", ylabel="y", xticks=0:2,
+			yticks=(a .+ s .* (0:2), ["a", "a+b", "a+2b"]),
+			xgridvisible=false, ygridvisible=false)
+		lines!(ax, [0, 2.2], a .+ s .* [0, 2.2]; color=:black)
+	end
+	f
+end
+
+# ╔═╡ 70f80ece-d4d4-4799-9147-2c0dc62132f0
+md" #### Figure 3.3: the mile run."
+
 # ╔═╡ acde5683-93e7-43b5-b5bc-1d5c8b10f3b7
 let
 	f = Figure(; size=(1000, 400))
@@ -106,6 +144,9 @@ let
 	text!(ax, 1950, 250; text="y = 1007 - 0.393x")
 	f
 end
+
+# ╔═╡ 1e5badc4-4a82-4f5f-9625-4dd9dbd94593
+(y1900 = 1007 - 0.393 * 1900, y2000 = 1007 - 0.393 * 2000)
 
 # ╔═╡ f4b754ab-a772-47ac-bc28-aa0772037657
 md" ### 3.4 - Log and exponential scales"
@@ -225,6 +266,13 @@ let
 	f
 end
 
+# ╔═╡ 5b82e4a5-ec1a-4a6d-ad00-264a11259ec2
+md" #### Linear transformations: men's heights in centimeters, and the difference between the average heights of 100 men and 100 women."
+
+# ╔═╡ 0de43021-548a-4245-83e2-e87e90896572
+(mean_cm = 2.54 * 69.1, sd_cm = 2.54 * 2.9,
+	diff_mean = 69.1 - 63.7, diff_sd = sqrt(2.9^2 / 100 + 2.7^2 / 100))
+
 # ╔═╡ 4066ca52-f609-4d7b-aa08-42210ff7ec7e
 begin
 	wdf = Normal(63.65, 2.68)
@@ -284,6 +332,9 @@ let
 	current_figure()
 end
 
+# ╔═╡ d96a27b7-7a29-43a9-bbfb-a3be1e68010b
+(geometric_mean = exp(5.13), geometric_sd = exp(0.17))
+
 # ╔═╡ 34b8a308-1968-4742-8c3a-2d1296c8a12e
 md" #### Binomial"
 
@@ -306,66 +357,6 @@ md" #### Poisson"
 # ╔═╡ 40fde7c9-19b8-4185-b9c7-fd827b46ce3b
 rand(Poisson(4.52), 10)
 
-# ╔═╡ c4007f18-9428-4209-a0f0-2123f2c14217
-md" ### 3.6 - Probability modeling"
-
-# ╔═╡ 8b27d512-46e2-42a9-84aa-9a8fe37a2d7f
-1 / (pdf(Normal(0.49, 0.04), 0.5) / 200000)
-
-# ╔═╡ cd32ebf0-2568-4960-93f2-aacaaf47cee0
-1 / (1000pdf(Normal(0.49, 0.04), 0.5) / 200000)
-
-# ╔═╡ 8bcb20ff-c03f-40ba-ad74-c60245aedb9d
-md" #### Average income of teachers: weights from the teachers, not from the whole population."
-
-# ╔═╡ c1a728b2-e7c9-4dda-8b07-34cef7d024be
-(all_teachers = 0.79 * 45865 + 0.21 * 49207,
-	population_weights = 0.51 * 45865 + 0.49 * 49207)
-
-# ╔═╡ 2538e403-8da5-4fe9-93fa-27352248171e
-md" ### 3.2 - Vectors and matrices"
-
-# ╔═╡ edcce7cf-b791-44cb-b7b3-faa1ff303897
-let
-	x = [-1, 0, 3]
-	X = [ones(3) x]
-	β̂ = [46.3, 3.0]
-	(X = X, ŷ = X * β̂)
-end
-
-# ╔═╡ ddb7cba4-3f09-40eb-89df-e902dc1b8245
-md" #### Figure 3.2: lines with positive and negative slopes."
-
-# ╔═╡ 3635d121-e24e-4152-976f-97afab90345a
-let
-	a, b = 1, 0.5
-	f = Figure(; size=(1000, 400))
-	for (j, s) in enumerate((b, -b))
-		ax = Axis(f[1, j]; title = s > 0 ? "y = a + bx (with b > 0)" : "y = a + bx (with b < 0)",
-			xlabel="x", ylabel="y", xticks=0:2,
-			yticks=(a .+ s .* (0:2), ["a", "a+b", "a+2b"]),
-			xgridvisible=false, ygridvisible=false)
-		lines!(ax, [0, 2.2], a .+ s .* [0, 2.2]; color=:black)
-	end
-	f
-end
-
-# ╔═╡ 70f80ece-d4d4-4799-9147-2c0dc62132f0
-md" #### Figure 3.3: the mile run."
-
-# ╔═╡ 1e5badc4-4a82-4f5f-9625-4dd9dbd94593
-(y1900 = 1007 - 0.393 * 1900, y2000 = 1007 - 0.393 * 2000)
-
-# ╔═╡ 5b82e4a5-ec1a-4a6d-ad00-264a11259ec2
-md" #### Linear transformations: men's heights in centimeters, and the difference between the average heights of 100 men and 100 women."
-
-# ╔═╡ 0de43021-548a-4245-83e2-e87e90896572
-(mean_cm = 2.54 * 69.1, sd_cm = 2.54 * 2.9,
-	diff_mean = 69.1 - 63.7, diff_sd = sqrt(2.9^2 / 100 + 2.7^2 / 100))
-
-# ╔═╡ d96a27b7-7a29-43a9-bbfb-a3be1e68010b
-(geometric_mean = exp(5.13), geometric_sd = exp(0.17))
-
 # ╔═╡ f1de2fbe-b454-4714-a7aa-a9ac1b3dac20
 md" #### Comparing distributions: stents (figure 3.9)."
 
@@ -385,6 +376,15 @@ let
 	text!(ax, 755, 0.7; text="Treated", align=(:center, :center))
 	f
 end
+
+# ╔═╡ c4007f18-9428-4209-a0f0-2123f2c14217
+md" ### 3.6 - Probability modeling"
+
+# ╔═╡ 8b27d512-46e2-42a9-84aa-9a8fe37a2d7f
+1 / (pdf(Normal(0.49, 0.04), 0.5) / 200000)
+
+# ╔═╡ cd32ebf0-2568-4960-93f2-aacaaf47cee0
+1 / (1000pdf(Normal(0.49, 0.04), 0.5) / 200000)
 
 # ╔═╡ 371ad753-0b8b-49dc-b103-c8eab0acc548
 md" #### Generic forecast, normal(0.5, 0.2)."
