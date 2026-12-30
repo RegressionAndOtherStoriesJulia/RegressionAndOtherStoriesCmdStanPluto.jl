@@ -16,7 +16,7 @@ begin
 	using CairoMakie
 
 	# Common data files and functions
-	using RegressionAndOtherStoriesCmdStanPlutoSupport
+	using RegressionAndOtherStories, CmdStan
 end
 
 # ╔═╡ 59019400-522f-43cd-8dc8-ad6583feb929

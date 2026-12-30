@@ -17,7 +17,7 @@ begin
 
 	using CairoMakie
 	
-	using RegressionAndOtherStoriesCmdStanPlutoSupport
+	using RegressionAndOtherStories, CmdStan
 end
 
 # ╔═╡ 4e858c0e-af1b-44fa-9e9b-663ade98ab1b

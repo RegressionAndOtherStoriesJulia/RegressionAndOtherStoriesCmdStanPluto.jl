@@ -10,7 +10,7 @@ These notebooks are intended to be used in conjunction with the book. Each noteb
 
 The notebooks for Gelman and Hill's ["Data Analysis Using Regression and Multilevel/Hierarchical Models" (`ARM`)](http://www.stat.columbia.edu/~gelman/arm/), which used to be here too, are now in [ARMCmdStanPluto.jl](https://github.com/ARMModelingJulia/ARMCmdStanPluto.jl).
 
-The notebooks use Stan (the `cmdstan` executable) through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl). Support functions and datasets come from [RegressionAndOtherStoriesCmdStanPlutoSupport.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPlutoSupport.jl). Plots use (Cairo)Makie.jl; model comparison uses PSIS.jl; least squares and maximum likelihood fits use GLM.jl.
+The notebooks use Stan (the `cmdstan` executable) through [CmdStan.jl](https://github.com/StanJulia/CmdStan.jl). Support functions and datasets come from [RegressionAndOtherStories.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStories.jl); the functions for this sampler are an extension of it, which Julia loads when a notebook has `using RegressionAndOtherStories, CmdStan`. Plots use (Cairo)Makie.jl; model comparison uses PSIS.jl; least squares and maximum likelihood fits use GLM.jl.
 
 ## Usage
 
@@ -19,7 +19,7 @@ The notebooks need:
 * Julia 1.11 or later.
 * A CmdStan installation (≥ 2.40). Point CmdStan.jl to it with `ENV["CMDSTAN"]` (or `ENV["JULIA_CMDSTAN_HOME"]`), e.g. in `~/.julia/config/startup.jl`; see the CmdStan.jl README for details.
 
-1. Clone this project into `~/.julia/dev` and install the dependencies. The support package, [RegressionAndOtherStoriesCmdStanPlutoSupport.jl](https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPlutoSupport.jl) (version 0.4, which loads RegressionAndOtherStories.jl v3 with the datasets), is registered and is installed from the General registry:
+1. Clone this project into `~/.julia/dev` and install the dependencies. RegressionAndOtherStories.jl (version 4, with the datasets) is installed from the General registry:
 
 ```
 $ cd ~/.julia/dev
@@ -44,16 +44,16 @@ julia> Pluto.run()
 
 The notebooks start with `Pkg.activate(expanduser("~/.julia/dev/RegressionAndOtherStoriesCmdStanPluto"))`, so they run inside this project's environment instead of Pluto's built-in package manager. This requires the project to be cloned in `~/.julia/dev` as shown above. Switching between notebooks is also much faster this way.
 
-To work on the support package itself, clone it next to this project and use your clone instead of the registered version:
+To work on RegressionAndOtherStories.jl itself, clone it next to this project and use your clone instead of the registered version:
 
 ```
 $ cd ~/.julia/dev
-$ git clone https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStoriesCmdStanPlutoSupport.jl.git RegressionAndOtherStoriesCmdStanPlutoSupport
+$ git clone https://github.com/RegressionAndOtherStoriesJulia/RegressionAndOtherStories.jl.git RegressionAndOtherStories
 $ cd RegressionAndOtherStoriesCmdStanPluto
-$ julia --project=. -e 'using Pkg; Pkg.develop(path = "../RegressionAndOtherStoriesCmdStanPlutoSupport")'
+$ julia --project=. -e 'using Pkg; Pkg.develop(path = "../RegressionAndOtherStories")'
 ```
 
-`Pkg.free("RegressionAndOtherStoriesCmdStanPlutoSupport")` goes back to the registered version.
+`Pkg.free("RegressionAndOtherStories")` goes back to the registered version.
 
 ## Notebooks
 

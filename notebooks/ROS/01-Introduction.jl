@@ -20,7 +20,8 @@ begin
 	using AlgebraOfGraphics
 	
     # Include basic packages
-    using RegressionAndOtherStoriesCmdStanPlutoSupport
+    using CategoricalArrays, Dates
+    using RegressionAndOtherStories, CmdStan
 end
 
 # ╔═╡ eb7ea04a-da52-4e69-ac3e-87dc7f014652
