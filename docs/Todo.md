@@ -52,5 +52,4 @@ Most differences come from three sources:
 
 ## Other issues
 
-- [ ] Register RegressionAndOtherStoriesCmdStanPlutoSupport 0.2.0 after 0.1.0 (JuliaRegistries/General#180028) is merged; the notebooks need the data added in 0.2.0.
 - [ ] The test (`test/runtests.jl`) runs each notebook top to bottom, not in Pluto's dependency order. A notebook whose cells are saved out of order passes in Pluto but fails the test (fixed once, in chapter 7).

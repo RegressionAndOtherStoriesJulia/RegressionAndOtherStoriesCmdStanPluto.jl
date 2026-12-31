@@ -43,7 +43,7 @@ jobs:
       TMPDIR: ${{ github.workspace }}/nblogs
     steps:
       # The notebooks activate ~/.julia/dev/<project>: check it out and link it there.
-      # The support package and RegressionAndOtherStories.jl come from the General registry.
+      # RegressionAndOtherStories.jl comes from the General registry.
       - uses: actions/checkout@v7
         with:
           path: ${{ env.PROJECT }}

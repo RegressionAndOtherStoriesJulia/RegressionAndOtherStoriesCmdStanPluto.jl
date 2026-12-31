@@ -16,7 +16,7 @@ begin
 	using CairoMakie
 
 	# Common data files and functions
-	using RegressionAndOtherStoriesCmdStanPlutoSupport
+	using RegressionAndOtherStories, CmdStan
 end
 
 # ╔═╡ 8ee80674-3d10-4f38-8fb8-efa7cb3480c1
@@ -316,7 +316,7 @@ let
 end
 
 # ╔═╡ f7a1d3af-cd69-48dc-9500-0714d8f28454
-md" ###### Fast LOO with Pareto-smoothed importance sampling (`psisloo`, from the support package) needs only the one fit. Figure 11.21: pointwise log predictive densities from the fit to all the data (filled) and LOO log predictive densities (open)."
+md" ###### Fast LOO with Pareto-smoothed importance sampling (`psisloo`, from RegressionAndOtherStories.jl) needs only the one fit. Figure 11.21: pointwise log predictive densities from the fit to all the data (filled) and LOO log predictive densities (open)."
 
 # ╔═╡ 42586387-2140-45d9-816c-e20e22becebb
 let
